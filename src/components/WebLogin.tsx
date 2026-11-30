@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Notice } from './ui';
 import { getWebSession, isTelegram } from '../lib/telegram';
-import { BOT_USERNAME, botLoginLink, loginWithTelegram, logoutWeb, pollBotLogin, startBotLogin, type WidgetUser } from '../lib/webSession';
+import { BOT_USERNAME, GOOGLE_CLIENT_ID, botLoginLink, loginWithGoogle, loginWithTelegram, logoutWeb, pollBotLogin, startBotLogin, type WidgetUser } from '../lib/webSession';
 import { toast } from '../store/ui';
 
 /**
@@ -16,7 +16,49 @@ export function WebLogin({ compact = false }: { compact?: boolean }) {
   const [showWidget, setShowWidget] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const sess = getWebSession();
-  const active = !isTelegram() && !sess && !!BOT_USERNAME;
+  const signedOut = !isTelegram() && !sess;
+  const active = signedOut && !!BOT_USERNAME; // Telegram flows
+  const gBox = useRef<HTMLDivElement>(null);
+
+  // Google sign-in: official Google Identity Services button -> ID token -> server session.
+  useEffect(() => {
+    if (!signedOut || !GOOGLE_CLIENT_ID || !gBox.current) return;
+    let cancelled = false;
+    const render = () => {
+      type Gis = { accounts: { id: { initialize(o: unknown): void; renderButton(el: HTMLElement, o: unknown): void } } };
+      const g = (window as unknown as { google?: Gis }).google;
+      if (cancelled || !g || !gBox.current) return;
+      g.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (resp: { credential?: string }) => {
+          if (!resp.credential) return;
+          setErr(null);
+          loginWithGoogle(resp.credential)
+            .then(() => {
+              toast('Kirildi ✓', 'success');
+              setTimeout(() => window.location.reload(), 500);
+            })
+            .catch((e: unknown) => setErr(e instanceof Error && e.message === 'not_configured' ? 'Google orqali kirish serverda hali sozlanmagan.' : 'Google orqali kirib bo‘lmadi. Qayta urinib ko‘ring.'));
+        },
+      });
+      g.accounts.id.renderButton(gBox.current, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', width: Math.min(320, gBox.current.clientWidth || 320) });
+    };
+    if ((window as unknown as { google?: unknown }).google) render();
+    else {
+      let sc = document.getElementById('gsi-client') as HTMLScriptElement | null;
+      if (!sc) {
+        sc = document.createElement('script');
+        sc.id = 'gsi-client';
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true;
+        document.head.appendChild(sc);
+      }
+      sc.addEventListener('load', render);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [signedOut]);
 
   // Pre-create the one-time token so the button is a REAL link (popup blockers never stop a plain <a>).
   const prepare = () => {
@@ -95,8 +137,8 @@ export function WebLogin({ compact = false }: { compact?: boolean }) {
     return (
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="font-bold">Telegram hisobi</div>
-          <div className="truncate text-xs text-muted">{name} sifatida kirgansiz. Natijalar telefon va kompyuterda bir xil.</div>
+          <div className="font-bold">{sess.user.provider === 'google' ? 'Google hisobi' : 'Telegram hisobi'}</div>
+          <div className="truncate text-xs text-muted">{name} sifatida kirgansiz. {sess.user.provider === 'google' ? 'Google hisobi: natijalar shu hisobda saqlanadi (Stars va bildirishnomalar faqat Telegramda).' : 'Natijalar telefon va kompyuterda bir xil.'}</div>
         </div>
         <Button
           size="sm"
@@ -112,13 +154,15 @@ export function WebLogin({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  if (!BOT_USERNAME) {
-    return compact ? null : <Notice tone="warn">Brauzerda kirish uchun <b>VITE_BOT_USERNAME</b> sozlanmagan.</Notice>;
+  if (!BOT_USERNAME && !GOOGLE_CLIENT_ID) {
+    return compact ? null : <Notice tone="warn">Brauzerda kirish uchun <b>VITE_BOT_USERNAME</b> yoki <b>VITE_GOOGLE_CLIENT_ID</b> sozlanmagan.</Notice>;
   }
 
   return (
     <div>
-      {!compact && <div className="font-bold">Telegram bilan kirish</div>}
+      {!compact && <div className="font-bold">Kirish</div>}
+      {BOT_USERNAME && (
+      <>
       <div className="mb-2 text-xs text-muted">
         Tugmani bosing — Telegramdagi SmartLingo boti ochiladi. Botda <b>Start</b> ni bosing va brauzerga qayting. Telefon raqam kerak emas.
       </div>
@@ -132,15 +176,23 @@ export function WebLogin({ compact = false }: { compact?: boolean }) {
       >
         ✈️ Telegram orqali kirish
       </a>
+      </>
+      )}
+      {GOOGLE_CLIENT_ID && (
+        <div className={BOT_USERNAME ? 'mt-3 border-t border-line pt-3' : ''}>
+          <div className="mb-2 text-xs text-muted">Telegram yo‘q bo‘lsa — Google hisobi bilan kiring. Stars to‘lovlari va bot bildirishnomalari faqat Telegram hisobida ishlaydi.</div>
+          <div ref={gBox} className="min-h-[44px]" />
+        </div>
+      )}
       {waiting && <div className="mt-2 text-xs font-semibold text-muted">Telegramda <b>Start</b> ni bosing… tasdiqlanishi bilan bu yerda avtomatik kirasiz ⏳</div>}
       {err && <div className="mt-2 text-xs font-semibold text-rose-600">{err}</div>}
-      {!showWidget ? (
+      {BOT_USERNAME && (!showWidget ? (
         <button type="button" className="mt-2 text-xs text-muted underline" onClick={() => setShowWidget(true)}>
           Boshqa usul (telefon raqam bilan)
         </button>
       ) : (
         <div ref={box} className="mt-2 min-h-[44px]" />
-      )}
+      ))}
     </div>
   );
 }

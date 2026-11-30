@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../store/store';
 import { buyPackage, fetchBilling, PACKAGES, type BillingInfo, type PaymentStatus } from '../lib/billing';
-import { hasSession } from '../lib/telegram';
+import { canUseTelegramFeatures, isGoogleSession } from '../lib/telegram';
 import { cx, fmt } from '../lib/utils';
 import { prettyDateTime } from '../lib/dates';
 import { haptic } from '../lib/telegram';
@@ -130,9 +130,9 @@ export function Stars() {
         </div>
       )}
 
-      {state === 'ok' && !hasSession() && (
+      {state === 'ok' && !canUseTelegramFeatures() && (
         <div className="mt-4">
-          <Notice tone="warn">Coin sotib olish uchun Telegram bilan kiring (Sozlamalar → Hisob). To‘lov Telegram Stars orqali Telegramning o‘zida tasdiqlanadi.</Notice>
+          <Notice tone="warn">{isGoogleSession() ? 'Coin sotib olish (Telegram Stars) faqat Telegram hisobida ishlaydi. Google hisobida coinlarni vazifa va o‘yinlardan yig‘ishingiz mumkin.' : 'Coin sotib olish uchun Telegram bilan kiring (Sozlamalar → Hisob). To‘lov Telegram Stars orqali Telegramning o‘zida tasdiqlanadi.'}</Notice>
         </div>
       )}
 
@@ -171,7 +171,7 @@ export function Stars() {
                         size="sm"
                         full
                         variant={p.popular ? 'primary' : 'secondary'}
-                        disabled={soldOut || !hasSession()}
+                        disabled={soldOut || !canUseTelegramFeatures()}
                         onClick={() => openConfirm(p.id)}
                       >
                         {soldOut ? 'Tugagan' : 'Sotib olish'}

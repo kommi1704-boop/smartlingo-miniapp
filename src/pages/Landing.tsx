@@ -1,237 +1,236 @@
-import { useState } from 'react';
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { navigate } from '../lib/router';
 import { WebLogin } from '../components/WebLogin';
 import { hasSession, isTelegram } from '../lib/telegram';
 import { useApp } from '../store/store';
-import { Button, Card, LevelBadge, Modal } from '../components/ui';
-import { Icon, type IconName } from '../components/Icon';
-import { Mascot, Sparkles } from '../components/Mascot';
-import { LEVELS } from '../types';
-import { LEVEL_DESC } from '../data/options';
+import { Modal } from '../components/ui';
 import { VOCAB } from '../data/vocab';
 import { GRAMMAR } from '../data/grammar';
 
-const FEATURES: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'target', title: 'Daraja aniqlash', text: 'Qisqa test orqali taxminiy CEFR darajangizni bilib oling.' },
-  { icon: 'map', title: 'Shaxsiy yo‘l xaritasi', text: 'Maqsad va vaqtingizga mos bosqichma-bosqich reja.' },
-  { icon: 'chat', title: 'Lingo — AI repetitor', text: 'O‘zbekcha tushuntirish, inglizcha suhbat va gap tuzatish.' },
-  { icon: 'cards', title: 'So‘zlar va takrorlash', text: 'Kartochkalar, testlar, o‘yinlar va oraliq takrorlash tizimi.' },
-  { icon: 'bulb', title: 'Grammatika darslari', text: 'Oddiy tushuntirish, misollar, keng tarqalgan xatolar va test.' },
-  { icon: 'headphones', title: 'O‘qish, tinglash, gaplashish, yozish', text: 'Barcha ko‘nikmalar uchun mashqlar va xatolar daftari.' },
-];
+const HeroPlanet = lazy(() => import('../components/HeroPlanet'));
 
-const STEPS = [
-  { n: 1, title: 'O‘zingiz haqingizda ayting', text: 'Ism, yosh, maqsad va kuniga qancha vaqt ajratishingizni tanlang.' },
-  { n: 2, title: 'Qisqa testdan o‘ting', text: '21 tagacha savol: so‘zlar, grammatika va o‘qish.' },
-  { n: 3, title: 'Reja oling', text: 'Shaxsiy yo‘l xaritasi va kunlik mashqlar tayyor bo‘ladi.' },
-  { n: 4, title: 'Har kuni biroz o‘rganing', text: 'XP to‘plang, seriyani saqlang, xatolaringizni to‘g‘rilang.' },
-];
+/** 3D planet failing (no WebGL, old device) must never break the page: fall back to the CSS planet. */
+class Safe extends Component<{ children: ReactNode; fallback: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() {
+    return { bad: true };
+  }
+  render() {
+    return this.state.bad ? this.props.fallback : this.props.children;
+  }
+}
 
-const BENEFITS = [
-  'Butun interfeys va tushuntirishlar o‘zbek tilida',
-  'Qisqa mashqlar — kuniga 5 daqiqadan boshlash mumkin',
-  'Bosim va raqobatsiz: o‘z tezligingizda o‘rganasiz',
-  'Xatolar daftari: xato qilgan savollaringizga qaytasiz',
-  'Hammasi telefoningizda, Telegram ichida',
-];
+const CssPlanet = () => (
+  <div className="relative flex h-full w-full items-center justify-center">
+    <div className="lp-planet lp-float h-56 w-56 rounded-full sm:h-72 sm:w-72" />
+    <div className="absolute h-[19rem] w-[19rem] rotate-[-18deg] rounded-full border border-amber-200/40 sm:h-[23rem] sm:w-[23rem]" style={{ transform: 'rotateX(72deg)' }} />
+    {['A', 'Aa', 'ABC', 'Hi'].map((c, i) => (
+      <span key={c} className="lp-float sora absolute rounded-xl bg-white/10 px-3 py-2 text-sm font-bold backdrop-blur" style={{ left: `${12 + i * 22}%`, top: `${14 + ((i * 37) % 60)}%`, animationDelay: `${i * 0.7}s` }}>{c}</span>
+    ))}
+  </div>
+);
 
-const TONES = [
-  'bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300',
-  'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300',
-  'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300',
-  'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300',
-  'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300',
-  'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300',
-];
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: 0.12 });
+    document.querySelectorAll('.lp-reveal').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
 
-const FAQ: { q: string; a: string }[] = [
-  { q: 'Bu rasmiy CEFR imtihonimi?', a: 'Yo‘q. Daraja testi — qisqa dastlabki baho, rasmiy imtihon emas. Aniq daraja uchun rasmiy imtihonlardan o‘ting.' },
-  { q: 'Lingo haqiqiy sun’iy intellektmi?', a: 'Server sozlangan bo‘lsa — ha, jonli AI. Aks holda Lingo “Demo rejim”da ishlaydi: tayyor javoblar va oddiy qoidalar. Ilova buni doim aniq ko‘rsatib turadi.' },
-  { q: 'Ma’lumotlarim qayerda saqlanadi?', a: 'Progress qurilmangizda saqlanadi. Sozlamalarda "Onlayn saqlash" yoqilsa — reyting va seriya uchun faqat umumiy statistika (ism, XP, daraja) xavfsiz serverga saqlanadi; chat va yozuvlar hech qachon yuborilmaydi.' },
-  { q: 'Audio bormi?', a: 'Tinglash mashqlarida qurilmangizning matnni o‘qish (TTS) ovozi ishlatiladi — bu yozib olingan audio emas. Qurilma qo‘llamasa, mashq transkript asosida bajariladi.' },
-  { q: 'Talaffuzimni tekshiradimi?', a: 'Hozircha yo‘q. Gaplashish bo‘limida namunalar, foydali iboralar va o‘zingizni baholash ro‘yxati bor.' },
-  { q: 'Bepulmi?', a: 'Ha, demo tajriba to‘liq bepul va hech qanday obuna talab qilmaydi.' },
-];
-
-function SectionTitle({ id, title, sub }: { id: string; title: string; sub?: string }) {
+function Tilt({ className = '', children }: { className?: string; children: ReactNode }) {
   return (
-    <div className="mb-5 text-center">
-      <h2 id={id} className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h2>
-      {sub && <p className="mx-auto mt-1.5 max-w-xl text-sm text-muted">{sub}</p>}
+    <div
+      className={`lp-card ${className}`}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 12}deg`);
+        e.currentTarget.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 12}deg`);
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.setProperty('--rx', '0deg');
+        e.currentTarget.style.setProperty('--ry', '0deg');
+      }}
+    >
+      {children}
     </div>
   );
 }
 
+const SKILLS = [
+  { g: 'Aa', t: 'Reading', d: 'Matnlarni tushunish, yangi so‘zlarni kontekstda o‘rganish.', c: 'from-sky-400 to-blue-600' },
+  { g: '♫', t: 'Listening', d: 'Talaffuz va tabiiy nutqni quloq bilan ilg‘ash.', c: 'from-violet-400 to-purple-600' },
+  { g: '✎', t: 'Writing', d: 'Qisqa yozuvlardan insho darajasigacha, AI fikr-mulohaza bilan.', c: 'from-emerald-400 to-green-600' },
+  { g: '◉', t: 'Speaking', d: 'Ovoz bilan mashq qiling, javoblaringizni baholang.', c: 'from-amber-300 to-orange-500' },
+];
+const CHAT = [
+  ['me', 'Present Perfect ni oddiy tushuntirib ber'],
+  ['ai', 'Qulay: “I have finished” — ish hozir ham muhim. Vaqt aytilmaydi, natija muhim.'],
+  ['me', 'Misol yozib ko‘ring'],
+  ['ai', 'She has visited London twice. ✓ Endi o‘zingiz bitta gap tuzing!'],
+] as const;
+const STEPS = ['Daraja testi', 'Shaxsiy reja', 'Kundalik mashq', 'Haftalik chempionat', 'B1 darajasi'];
+const GAME = [['XP', '12 480', 'text-sky-300'], ['Coin', '860', 'text-amber-300'], ['Streak', '27 kun', 'text-emerald-300'], ['Yutuqlar', '14/40', 'text-violet-300']];
+
 export function Landing() {
   const s = useApp();
   const [loginOpen, setLoginOpen] = useState(false);
+  const [msgs, setMsgs] = useState(1);
+  const [step, setStep] = useState(1);
+  useReveal();
+  useEffect(() => {
+    const a = setInterval(() => setMsgs((m) => (m >= CHAT.length ? 1 : m + 1)), 2200);
+    const b = setInterval(() => setStep((x) => (x >= STEPS.length - 1 ? 0 : x + 1)), 1800);
+    return () => (clearInterval(a), clearInterval(b));
+  }, []);
   const start = () => navigate(s.profile ? '/' : '/onboarding');
   const canLogin = !isTelegram() && !hasSession();
-  const cta = s.profile ? 'Davom etish' : 'O‘rganishni boshlash';
+  const explore = () => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' });
+  const btn = 'lp-btn rounded-full px-7 py-3.5 text-sm font-bold';
   return (
-    <div className="min-h-dvh pb-16">
-      {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="" className="h-8 w-8" />
-            <span className="text-lg font-extrabold">SmartLingo AI</span>
-          </div>
+    <div className="lp min-h-dvh overflow-x-hidden">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/10 bg-[#070b1a]/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+          <span className="sora text-lg font-extrabold tracking-tight">Smart<span className="text-emerald-300">Lingo</span> AI</span>
           {s.profile ? (
-            <Button variant="secondary" size="sm" onClick={() => navigate('/')}>Ilovaga qaytish</Button>
+            <button className={`${btn} border border-white/20 !py-2`} onClick={() => navigate('/')}>Ilovaga qaytish</button>
           ) : (
-            canLogin && <Button variant="secondary" size="sm" onClick={() => setLoginOpen(true)}>Kirish</Button>
+            canLogin && <button className={`${btn} border border-white/20 !py-2`} onClick={() => setLoginOpen(true)}>Kirish</button>
           )}
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 sm:px-6">
-        {/* Hero */}
-        <section className="relative mt-6 overflow-hidden rounded-[2rem] bg-gradient-to-br from-sky-600 via-sky-600 to-violet-600 p-6 text-white shadow-xl shadow-sky-500/25 sm:p-10">
-          <Sparkles />
-          <div className="relative z-10 grid items-center gap-6 md:grid-cols-[1.25fr_1fr]">
-            <div className="order-2 text-center md:order-1 md:text-left">
-              <p className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">8–17 yoshli o‘zbek o‘quvchilari uchun</p>
-              <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Ingliz tilini o‘rganishning shaxsiy yo‘ldoshi</h1>
-              <p className="mx-auto mt-3 max-w-xl text-[15px] text-sky-100 md:mx-0">
-                Darajangizni aniqlang, shaxsiy reja oling va har kuni kichik qadamlar bilan oldinga yuring.
-              </p>
-              <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:justify-center md:justify-start">
-                <button
-                  type="button"
-                  onClick={start}
-                  className="rounded-2xl bg-white px-7 py-3.5 text-base font-extrabold text-sky-700 shadow-lg transition hover:bg-sky-50 active:scale-[0.98]"
-                >
-                  {cta} →
-                </button>
-                {canLogin && !s.profile && (
-                  <button
-                    type="button"
-                    onClick={() => setLoginOpen(true)}
-                    className="rounded-2xl border-2 border-white/60 px-7 py-3.5 text-base font-bold text-white transition hover:bg-white/10 active:scale-[0.98]"
-                  >
-                    Menda hisob bor
-                  </button>
-                )}
-              </div>
-              <p className="mt-3 text-xs text-sky-100">Ro‘yxatdan o‘tish shart emas · bepul demo</p>
+      {/* HERO */}
+      <section className="relative overflow-hidden pt-24">
+        <div className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-blue-600/25 blur-[110px]" />
+        <div className="pointer-events-none absolute -right-24 top-40 h-96 w-96 rounded-full bg-violet-600/25 blur-[110px]" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-4 px-5 pb-20 md:grid-cols-2 md:pb-28">
+          <div className="text-center md:text-left">
+            <p className="mx-auto mb-5 w-fit rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-200 md:mx-0">AI bilan ingliz tili · 8–17 yosh</p>
+            <h1 className="sora text-4xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-6xl">
+              Learn English.<br /><span className="lp-grad">Unlock your universe.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-md text-base text-slate-300 md:mx-0">Darajangizni aniqlang, AI tutor bilan mashq qiling va har kuni yangi dunyo oching.</p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row md:justify-start">
+              <button className={`${btn} bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-900 shadow-[0_0_40px_#34d39955]`} onClick={start}>{s.profile ? 'Continue Learning' : 'Start Learning'} →</button>
+              <button className={`${btn} border border-white/25 hover:bg-white/10`} onClick={explore}>Explore SmartLingo</button>
             </div>
-            <div className="order-1 flex justify-center md:order-2">
-              <div className="rounded-[2.5rem] bg-white/15 p-5"><Mascot mood="cheer" size={170} /></div>
-            </div>
+            <p className="mt-4 text-xs text-slate-400">Ro‘yxatdan o‘tish shart emas · bepul demo</p>
           </div>
-        </section>
+          <div className="h-[340px] sm:h-[460px]">
+            <Safe fallback={<CssPlanet />}>
+              <Suspense fallback={<CssPlanet />}><HeroPlanet /></Suspense>
+            </Safe>
+          </div>
+        </div>
+        <div className="mx-auto grid max-w-3xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-center">
+          {[[`${VOCAB.length}`, 'so‘z'], [`${GRAMMAR.length}`, 'grammatika darsi'], ['7', 'CEFR darajasi']].map(([n, l]) => (
+            <div key={l} className="bg-[#0b1230] py-4"><div className="sora text-2xl font-extrabold text-sky-300">{n}</div><div className="text-xs text-slate-400">{l}</div></div>
+          ))}
+        </div>
+      </section>
 
-        {/* Stats */}
-        <section className="-mt-5 px-3 sm:px-8" aria-label="Raqamlarda">
-          <div className="relative z-10 grid grid-cols-3 divide-x divide-line rounded-3xl border border-line bg-surface p-4 text-center shadow-lg">
-            {[
-              [`${VOCAB.length}`, 'ta so‘z'],
-              [`${GRAMMAR.length}`, 'ta grammatika darsi'],
-              ['7', 'ta CEFR darajasi'],
-            ].map(([n, l]) => (
-              <div key={l} className="px-2">
-                <div className="text-2xl font-extrabold text-sky-600 dark:text-sky-300 sm:text-3xl">{n}</div>
-                <div className="text-[11px] text-muted sm:text-xs">{l}</div>
+      {/* SKILLS (light) */}
+      <section id="explore" className="mt-24 rounded-t-[2.5rem] bg-[#f3f6ff] px-5 py-20 text-slate-900">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="lp-reveal sora text-center text-3xl font-extrabold tracking-tight sm:text-4xl">To‘rt ko‘nikma. <span className="text-blue-600">Bitta koinot.</span></h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {SKILLS.map((k, i) => (
+              <div key={k.t} className="lp-reveal" style={{ transitionDelay: `${i * 90}ms` }}>
+                <Tilt className="h-full rounded-3xl bg-white p-6 shadow-xl shadow-blue-900/10">
+                  <div className="relative mb-5 h-28" style={{ transform: 'translateZ(40px)' }}>
+                    <div className={`absolute left-4 top-6 h-20 w-20 rotate-12 rounded-2xl bg-gradient-to-br ${k.c} opacity-30`} />
+                    <div className={`absolute left-8 top-3 h-20 w-20 -rotate-6 rounded-2xl bg-gradient-to-br ${k.c} opacity-60`} />
+                    <div className={`sora lp-float absolute left-12 top-0 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br ${k.c} text-3xl font-extrabold text-white shadow-lg`}>{k.g}</div>
+                  </div>
+                  <h3 className="sora text-lg font-bold">{k.t}</h3>
+                  <p className="mt-1 text-sm text-slate-600">{k.d}</p>
+                </Tilt>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* How it works */}
-        <section className="mt-14" aria-labelledby="h-title">
-          <SectionTitle id="h-title" title="Qanday ishlaydi?" sub="To‘rt oddiy qadam — va siz o‘rganishni boshlaysiz." />
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((st) => (
-              <li key={st.n} className="rounded-3xl border border-line bg-surface p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-600 to-violet-600 text-base font-extrabold text-white">{st.n}</span>
-                <h3 className="mt-3 font-bold">{st.title}</h3>
-                <p className="mt-1 text-sm text-muted">{st.text}</p>
+      {/* AI TUTOR (dark) */}
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-24 md:grid-cols-2">
+        <div className="lp-reveal">
+          <p className="text-xs font-bold uppercase tracking-widest text-violet-300">AI Tutor</p>
+          <h2 className="sora mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Har savolga <span className="lp-grad">o‘zbekcha</span> javob beradigan ustoz</h2>
+          <p className="mt-3 text-slate-300">Grammatikani tushuntiradi, xatolaringizni tuzatadi va darajangizga mos misollar keltiradi — 24/7.</p>
+        </div>
+        <div className="lp-reveal rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-[0_0_60px_#8b5cf633] backdrop-blur">
+          <div className="mb-3 flex items-center gap-2 text-xs text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-400" style={{ animation: 'lp-glow 1.6s infinite' }} /> SmartLingo Tutor · online</div>
+          <div className="min-h-[15rem] space-y-2.5">
+            {CHAT.slice(0, msgs).map(([w, t], i) => (
+              <div key={`${i}-${msgs > i}`} className={`lp-pop max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${w === 'me' ? 'ml-auto bg-blue-600' : 'bg-white/10'}`}>{t}</div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* JOURNEY */}
+      <section className="mx-auto max-w-6xl px-5 pb-24">
+        <h2 className="lp-reveal sora text-center text-3xl font-extrabold tracking-tight sm:text-4xl">Sizning <span className="lp-grad">shaxsiy yo‘lingiz</span></h2>
+        <div className="lp-reveal relative mt-12">
+          <div className="absolute left-0 right-0 top-5 hidden h-1 rounded bg-white/10 md:block"><div className="h-full rounded bg-gradient-to-r from-emerald-400 to-sky-400 transition-all duration-700" style={{ width: `${(step / (STEPS.length - 1)) * 100}%` }} /></div>
+          <ol className="relative grid gap-5 md:grid-cols-5">
+            {STEPS.map((t, i) => (
+              <li key={t} className="flex items-center gap-4 md:flex-col md:text-center">
+                <span className={`sora flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition-all duration-500 ${i <= step ? 'scale-110 bg-gradient-to-br from-emerald-400 to-sky-400 text-slate-900 shadow-[0_0_24px_#34d39988]' : 'bg-[#16204a] text-slate-400'}`}>{i + 1}</span>
+                <span className={`text-sm font-semibold ${i <= step ? 'text-white' : 'text-slate-500'}`}>{t}</span>
               </li>
             ))}
           </ol>
-        </section>
+        </div>
+      </section>
 
-        {/* Features */}
-        <section className="mt-14" aria-labelledby="f-title">
-          <SectionTitle id="f-title" title="Imkoniyatlar" sub="Ingliz tilini o‘rganish uchun kerak bo‘lgan hamma narsa bir joyda." />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f, i) => (
-              <Card key={f.title} className="h-full">
-                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${TONES[i % TONES.length]}`}>
-                  <Icon name={f.icon} />
-                </div>
-                <h3 className="mt-3 font-bold">{f.title}</h3>
-                <p className="mt-1 text-sm text-muted">{f.text}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Levels */}
-        <section className="mt-14" aria-labelledby="l-title">
-          <SectionTitle id="l-title" title="Darajalar" sub="Xalqaro CEFR shkalasi asosida (taxminiy yo‘nalish, rasmiy baho emas)." />
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {LEVELS.map((l) => (
-              <div key={l} className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-3.5">
-                <LevelBadge level={l} className="mt-0.5 min-w-[3.25rem] justify-center" />
-                <div>
-                  <div className="text-sm font-bold">{LEVEL_DESC[l].title}</div>
-                  <div className="text-xs text-muted">{LEVEL_DESC[l].desc}</div>
-                </div>
+      {/* GAMIFICATION (light) */}
+      <section className="bg-[#f3f6ff] px-5 py-20 text-slate-900">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="lp-reveal sora text-center text-3xl font-extrabold tracking-tight sm:text-4xl">O‘rganish — <span className="text-emerald-600">o‘yindek.</span></h2>
+          <div className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {GAME.map(([l, v], i) => (
+              <div key={l} className="lp-reveal rounded-3xl bg-[#0b1230] p-5 text-white shadow-xl" style={{ transitionDelay: `${i * 80}ms` }}>
+                <div className="text-xs text-slate-400">{l}</div>
+                <div className={`sora mt-1 text-2xl font-extrabold ${GAME[i]![2]}`}>{v}</div>
               </div>
             ))}
           </div>
-        </section>
+          <p className="lp-reveal mx-auto mt-6 max-w-xl text-center text-sm text-slate-600">Kundalik seriya, yutuqlar va haftalik chempionat — har kuni qaytish uchun sabab.</p>
+        </div>
+      </section>
 
-        {/* Benefits */}
-        <section className="mt-14" aria-labelledby="b-title">
-          <SectionTitle id="b-title" title="Nega SmartLingo?" />
-          <ul className="mx-auto grid max-w-3xl gap-2.5 sm:grid-cols-2">
-            {BENEFITS.map((b) => (
-              <li key={b} className="flex items-start gap-2.5 rounded-2xl bg-surface2 px-4 py-3 text-sm font-medium">
-                <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                {b}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* FAQ */}
-        <section className="mt-14" aria-labelledby="q-title">
-          <SectionTitle id="q-title" title="Ko‘p beriladigan savollar" />
-          <div className="mx-auto max-w-3xl space-y-2">
-            {FAQ.map((f) => (
-              <details key={f.q} className="group rounded-2xl border border-line bg-surface px-4 py-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold">
-                  {f.q}
-                  <Icon name="down" className="h-4 w-4 shrink-0 transition group-open:rotate-180" />
-                </summary>
-                <p className="mt-2 text-sm text-muted">{f.a}</p>
-              </details>
-            ))}
+      {/* DASHBOARD PREVIEW */}
+      <section className="mx-auto max-w-5xl px-5 py-24">
+        <h2 className="lp-reveal sora text-center text-3xl font-extrabold tracking-tight sm:text-4xl">Hammasi <span className="lp-grad">bir panelda</span></h2>
+        <div className="lp-reveal mt-10 rounded-[2rem] border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] p-3 shadow-[0_30px_120px_#3b82f633]">
+          <div className="rounded-3xl bg-[#0b1230] p-5">
+            <div className="flex items-center justify-between"><div><div className="text-xs text-slate-400">Xush kelibsiz</div><div className="sora text-lg font-bold">Bugungi reja</div></div><div className="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-bold text-emerald-300">🔥 27 kun</div></div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              {[['Lug‘at', 72, 'bg-sky-400'], ['Grammatika', 48, 'bg-violet-400'], ['Speaking', 30, 'bg-emerald-400']].map(([n, p, c]) => (
+                <div key={n as string} className="rounded-2xl bg-white/5 p-4"><div className="text-sm font-semibold">{n}</div><div className="mt-3 h-2 rounded-full bg-white/10"><div className={`h-full rounded-full ${c}`} style={{ width: `${p}%` }} /></div><div className="mt-1 text-xs text-slate-400">{p}%</div></div>
+              ))}
+            </div>
+            <div className="mt-4 flex h-24 items-end gap-2 rounded-2xl bg-white/5 p-4">{[30, 55, 40, 75, 60, 90, 70].map((h, i) => <div key={i} className="flex-1 rounded-t bg-gradient-to-t from-blue-600 to-sky-300" style={{ height: `${h}%` }} />)}</div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* Final CTA */}
-        <section className="mt-14 rounded-[2rem] bg-gradient-to-br from-violet-600 to-sky-600 p-8 text-center text-white">
-          <h2 className="text-2xl font-extrabold sm:text-3xl">Bugun boshlang — 5 daqiqadan</h2>
-          <p className="mt-2 text-sm text-sky-100">Qisqa test, shaxsiy reja va birinchi mashq tayyor.</p>
-          <button type="button" onClick={start} className="mt-5 rounded-2xl bg-white px-7 py-3.5 text-base font-extrabold text-sky-700 shadow-lg transition hover:bg-sky-50 active:scale-[0.98]">
-            {cta} →
-          </button>
-        </section>
+      {/* FINAL CTA + FOOTER */}
+      <section className="px-5 pb-20">
+        <div className="lp-reveal relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-blue-700/40 via-violet-700/30 to-emerald-600/30 p-10 text-center">
+          <h2 className="sora text-3xl font-extrabold tracking-tight sm:text-4xl">Koinotingizni bugun oching</h2>
+          <p className="mt-2 text-slate-300">5 daqiqalik test — va shaxsiy rejangiz tayyor.</p>
+          <button className={`${btn} mt-6 bg-white text-slate-900`} onClick={start}>{s.profile ? 'Continue Learning' : 'Start Learning'} →</button>
+        </div>
+      </section>
+      <footer className="border-t border-white/10 px-5 py-8 text-center text-xs text-slate-500">
+        <div className="sora text-sm font-bold text-slate-300">SmartLingo AI</div>
+        <p className="mt-1">Your personal English-learning companion · Demo versiya · CEFR darajasi taxminiy baho.</p>
+      </footer>
 
-        <footer className="mt-12 border-t border-line pt-6 text-center text-xs text-muted">
-          <p className="font-bold text-ink">SmartLingo AI</p>
-          <p className="mt-1">Your personal English-learning companion.</p>
-          <p className="mt-3">Demo versiya · natijalar faqat sizning qurilmangizda saqlanadi · CEFR darajasi taxminiy baho.</p>
-        </footer>
-      </main>
-
-      <Modal open={loginOpen} onClose={() => setLoginOpen(false)} title="Kirish">
-        {loginOpen && <WebLogin compact />}
-      </Modal>
+      <Modal open={loginOpen} onClose={() => setLoginOpen(false)} title="Kirish">{loginOpen && <WebLogin compact />}</Modal>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Button, Card, Empty, Modal, Notice, PageHeader, Section, Tabs } from '.
 import { Icon, type IconName } from '../components/Icon';
 import { toast } from '../store/ui';
 import { cx } from '../lib/utils';
+import { isGoogleSession } from '../lib/telegram';
 
 // The 7 categories — icons map onto the app's existing icon set.
 const KIND_UI: Record<NotifyKind, { icon: IconName; desc: string }> = {
@@ -41,6 +42,15 @@ export function Notify() {
   useEffect(() => {
     load();
   }, [load]);
+
+  if (isGoogleSession()) {
+    return (
+      <div>
+        <PageHeader emo="bell" title="Bildirishnomalar" back="/settings" />
+        <Notice tone="warn">Bildirishnomalar Telegram bot orqali yuboriladi, shuning uchun Google hisobida ishlamaydi. Eslatmalar kerak bo‘lsa, Telegram bilan kiring.</Notice>
+      </div>
+    );
+  }
 
   if (error === 'not_configured') {
     return (
