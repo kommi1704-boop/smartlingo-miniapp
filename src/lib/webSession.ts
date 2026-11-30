@@ -48,6 +48,16 @@ export async function startBotLogin(): Promise<string> {
   return j.token;
 }
 
+/** Google OAuth client id (public). Empty = Google button hidden. */
+export const GOOGLE_CLIENT_ID: string = ((import.meta.env?.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '').trim();
+
+/** Exchanges a Google ID token (from the official Google button) for a session and stores it. */
+export async function loginWithGoogle(credential: string): Promise<WebSession> {
+  const sess = await call({ action: 'google', credential });
+  setWebSession(sess);
+  return sess;
+}
+
 export const botLoginLink = (token: string): string => `https://t.me/${BOT_USERNAME}?start=wl_${token}`;
 
 /** Step 2 (poll every ~2 s): 'pending' | 'expired' | 'ok' (session stored). */

@@ -9,7 +9,7 @@
 //
 // Everything degrades gracefully outside Telegram: the store page shows a notice.
 import { BASE } from './api';
-import { hasSession, isTelegram, onTgEvent, tg, tgInitData } from './telegram';
+import { canUseTelegramFeatures, hasSession, isTelegram, onTgEvent, tg, tgInitData } from './telegram';
 import { addCoins } from '../store/actions';
 import { toast } from '../store/ui';
 
@@ -215,7 +215,7 @@ interface InvoiceClosedEvent {
 export async function buyPackage(packageId: string): Promise<BuyResult> {
   const inTelegram = isTelegram() && !!tg()?.openInvoice;
   // Browser (laptop/tablet) with a Telegram Login session: the Stars invoice opens in Telegram itself.
-  if (!inTelegram && !hasSession()) throw new Error('no_telegram');
+  if (!inTelegram && !canUseTelegramFeatures()) throw new Error('no_telegram');
   const r = await fetch(`${BASE}/api/payments`, {
     method: 'POST',
     headers: headers(),

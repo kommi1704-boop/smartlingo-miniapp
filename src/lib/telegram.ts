@@ -77,7 +77,7 @@ const WEB_KEY = 'sl_web_session_v1';
 
 export interface WebSession {
   initData: string;
-  user: TgUser & { photo_url?: string };
+  user: TgUser & { photo_url?: string; provider?: 'google' };
   issuedAt: number; // ms
 }
 
@@ -109,6 +109,16 @@ export function hasSession(): boolean {
 /** True when running in a normal browser with a Telegram Login session (no Mini App). */
 export function isWebSession(): boolean {
   return !isTelegram() && !!getWebSession();
+}
+
+/** Browser session created through Google sign-in (no Telegram chat: no Stars payments, no bot notifications). */
+export function isGoogleSession(): boolean {
+  return !isTelegram() && getWebSession()?.user.provider === 'google';
+}
+
+/** Telegram Stars + bot notifications need a real Telegram account (Mini App or Telegram login). */
+export function canUseTelegramFeatures(): boolean {
+  return isTelegram() || (!!getWebSession() && !isGoogleSession());
 }
 
 export function tgUser(): TgUser | undefined {
