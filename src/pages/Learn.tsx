@@ -5,9 +5,8 @@ import { useMemo } from 'react';
 import { A } from '../lib/router';
 import { useApp } from '../store/store';
 import { buildPlan, planSummary } from '../lib/plan';
-import { PageHeader, ProgressBar, Section, Card } from '../components/ui';
+import { PageHeader, Section } from '../components/ui';
 import { Icon, type IconName } from '../components/Icon';
-import { cx } from '../lib/utils';
 import { VOCAB } from '../data/vocab';
 import { GRAMMAR } from '../data/grammar';
 import { READING } from '../data/reading';
@@ -56,42 +55,41 @@ export function Learn() {
     { path: '/resources', label: 'Resurslar', desc: `${RESOURCES.length} ta tanlangan manba`, icon: 'globe', emoji: '🌍' },
   ];
 
+  const accent: Record<string, string> = { '/vocab': '#34d399', '/grammar': '#3b82f6', '/reading': '#8b5cf6', '/listening': '#e0b72e', '/speaking': '#38bdf8', '/writing': '#fb923c' };
+  const lvl = s.profile?.estimatedLevel;
+
   return (
     <div>
-      <PageHeader emo="grad" tone="green" title="O‘quv markazi" subtitle="Barcha ko‘nikmalar va vositalar bir joyda" />
+      <PageHeader emo="grad" tone="green" title="O‘quv markazi" subtitle={lvl ? `Sizning darajangiz: ${lvl} · barcha ko‘nikmalar bir joyda` : 'Barcha ko‘nikmalar va vositalar bir joyda'} />
 
-      {/* Today's journey — compact strip */}
-      <A
-        to="/journey"
-        className="play-card wash-sun flex items-center gap-3 p-4 transition active:scale-[0.98]"
-      >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-xl">🚀</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-extrabold">Bugungi safari · {sum.pct}%</span>
-          <span className="block truncate text-xs text-muted">
-            {next ? `Keyingi: ${next.title}` : 'Barcha mashqlar bajarildi — barakalla!'}
+      {/* Today's journey: the main visual focus */}
+      <A to="/journey" className="today-card rise-in flex items-center gap-3 transition active:scale-[0.98]">
+        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 backdrop-blur"><Icon name="calendar" className="h-6 w-6" /></span>
+        <span className="relative min-w-0 flex-1">
+          <span className="block text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Bugungi safari · {sum.pct}%</span>
+          <span className="block truncate text-base font-black">{next ? next.title : 'Barcha mashqlar bajarildi'}</span>
+          <span className="block truncate text-xs text-slate-300">{next ? 'Davom ettirish uchun bosing' : 'Barakalla! Xohlasangiz o‘yin yoki jang bilan yakunlang'}</span>
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={sum.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Kunlik reja progressi">
+            <span className="block h-full rounded-full bg-gradient-to-r from-emerald-300 to-sky-300 transition-all duration-700" style={{ width: `${sum.pct}%` }} />
           </span>
-          <ProgressBar value={sum.pct} className="mt-1.5 h-1.5" label="Kunlik reja progressi" />
         </span>
-        <Icon name="right" className="h-4 w-4 shrink-0 text-muted" />
+        <Icon name="right" className="relative h-5 w-5 shrink-0 text-white/80" />
       </A>
 
       {/* Skills with live counts */}
       <Section title="Ko‘nikmalar">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {skills.map((sk, i) => {
             const pct = sk.total ? Math.min(100, Math.round((sk.done / sk.total) * 100)) : 0;
             return (
-              <A key={sk.path} to={sk.path} className={cx('tile pg-pop flex min-h-[132px] flex-col rounded-[26px] p-3.5', sk.tile)} style={{ animationDelay: `${i * 50}ms` }}>
+              <A key={sk.path} to={sk.path} className="sk-card pg-pop" style={{ ['--sk' as string]: accent[sk.path], animationDelay: `${i * 50}ms` }}>
                 <div className="flex items-start justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/35 text-2xl shadow-inner">{sk.emoji}</span>
-                  <span className="rounded-full bg-white/30 px-2 py-0.5 text-[11px] font-extrabold">{sk.done}/{sk.total}</span>
+                  <span className="sk-art" aria-hidden><i /><i /><span className="sk-ico"><Icon name={sk.icon} className="h-6 w-6" /></span></span>
+                  <span className="relative rounded-full border border-line bg-surface2 px-2 py-0.5 text-[11px] font-extrabold tnum">{sk.done}/{sk.total}</span>
                 </div>
-                <span className="mt-auto text-[15px] font-black leading-tight">{sk.label}</span>
-                <span className="mb-2 truncate text-[11px] font-semibold opacity-85">{sk.desc}</span>
-                <span className="block h-2 overflow-hidden rounded-full bg-black/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${sk.label} progressi`}>
-                  <span className="block h-full rounded-full bg-white/90 transition-all duration-700" style={{ width: `${pct}%` }} />
-                </span>
+                <span className="relative mt-auto text-base font-black leading-tight">{sk.label}</span>
+                <span className="relative mb-2.5 truncate text-[11px] font-semibold text-muted">{sk.desc}</span>
+                <span className="sk-bar relative" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${sk.label} progressi`}><span style={{ width: `${Math.max(pct, pct ? 4 : 0)}%` }} /></span>
               </A>
             );
           })}
@@ -100,22 +98,18 @@ export function Learn() {
 
       {/* Tools & games */}
       <Section title="Vositalar va o‘yinlar">
-        <Card className="!p-2">
-          <ul className="grid gap-1 sm:grid-cols-2">
-            {tools.map((t) => (
-              <li key={t.path}>
-                <A to={t.path} className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition hover:bg-surface2">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface2 text-lg">{t.emoji}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold">{t.label}</span>
-                    <span className="block truncate text-xs text-muted">{t.desc}</span>
-                  </span>
-                  <Icon name="right" className="h-4 w-4 shrink-0 text-muted" />
-                </A>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {tools.map((t) => (
+            <A key={t.path} to={t.path} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent/40 active:scale-[0.98]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-violet-500/20 text-sky-400"><Icon name={t.icon} className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold">{t.label}</span>
+                <span className="block truncate text-xs text-muted">{t.desc}</span>
+              </span>
+              <Icon name="right" className="h-4 w-4 shrink-0 text-muted" />
+            </A>
+          ))}
+        </div>
       </Section>
     </div>
   );

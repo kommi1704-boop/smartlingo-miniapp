@@ -13,6 +13,7 @@ import { WRITING } from '../data/writing';
 import { aiErrorHint, aiLeftToday, aiPost } from '../lib/aiUsage';
 import { Button, Card, Chip, Empty, PageHeader, Pill, ProgressBar, Section, StatTile } from '../components/ui';
 import { PathMap } from '../components/PathMap';
+import { ProgressInsights } from '../components/ProgressInsights';
 import { BarChart } from '../components/BarChart';
 import { cx, fmt, pct } from '../lib/utils';
 import { haptic } from '../lib/telegram';
@@ -279,6 +280,8 @@ export function Progress() {
         <StatTile stacked icon="star" tone="violet" label="XP" value={fmt(s.xp)} />
         <StatTile stacked icon="trophy" tone="emerald" label="Darslar" value={lessonsDone} />
       </div>
+
+      <ProgressInsights s={s} />
 
       <Section title="🗺️ O‘quv yo‘li" action={<Pill tone="indigo">Qadam-baqadam</Pill>}>
         <PathMap />

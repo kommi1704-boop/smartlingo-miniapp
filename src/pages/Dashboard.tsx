@@ -128,9 +128,9 @@ export function Dashboard() {
         <div className="relative z-[1] flex items-center justify-between gap-2">
           <A to="/profile" className="flex min-w-0 items-center gap-2" aria-label="Profil">
             {s.shop.equipped.avatar && <Avatar emoji={s.shop.equipped.avatar} size={34} />}
-            <h1 className={cx('truncate text-lg font-black leading-tight text-ink sm:text-xl', nameCls)}>{greet}, {p.name}!</h1>
+            <h1 className={cx('truncate text-lg font-black leading-tight text-white sm:text-xl', nameCls)}>{greet}, {p.name}!</h1>
           </A>
-          <span className="shrink-0 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-black text-[#3b95e6] shadow-sm dark:bg-white/10 dark:text-white">{p.estimatedLevel}</span>
+          <span className="glass-tile shrink-0 !rounded-full px-2.5 py-1 text-[11px] font-black text-emerald-300">{p.estimatedLevel}</span>
         </div>
 
         <div className="relative z-[1] mt-3 flex items-end gap-2">
@@ -141,17 +141,17 @@ export function Dashboard() {
         </div>
 
         <div className="relative z-[1] mt-3 grid grid-cols-3 gap-2 tnum">
-          <A to="/progress" className="tap rounded-2xl bg-white/90 px-2.5 py-2 shadow-sm dark:bg-white/10">
-            <span className="block text-[11px] font-bold text-muted">Seriya</span>
-            <span className="flex items-center gap-1 text-base font-black text-[#d6523f]"><span className="flame-dance inline-flex"><Emo n="flame" size={17} /></span> <CountUp value={streak} /></span>
+          <A to="/progress" className="tap glass-tile px-2.5 py-2">
+            <span className="block text-[11px] font-bold text-slate-300">Seriya</span>
+            <span className="flex items-center gap-1 text-base font-black text-orange-300"><span className="flame-dance inline-flex"><Emo n="flame" size={17} /></span> <CountUp value={streak} /></span>
           </A>
-          <A to="/progress" className="tap rounded-2xl bg-[#fff3c2] px-2.5 py-2 shadow-sm dark:bg-white/10">
-            <span className="block text-[11px] font-bold text-[#8a6a00] dark:text-white/70">XP</span>
-            <span className="flex items-center gap-1 text-base font-black text-[#5a3d00] dark:text-white"><Emo n="star" size={17} /> <CountUp value={s.xp} /></span>
+          <A to="/progress" className="tap glass-tile px-2.5 py-2">
+            <span className="block text-[11px] font-bold text-slate-300">XP</span>
+            <span className="flex items-center gap-1 text-base font-black text-white"><Emo n="star" size={17} /> <CountUp value={s.xp} /></span>
           </A>
-          <A to="/shop" className="tap rounded-2xl bg-[#fff3c2] px-2.5 py-2 shadow-sm dark:bg-white/10">
-            <span className="block text-[11px] font-bold text-[#8a6a00] dark:text-white/70">Coin</span>
-            <span className="flex items-center gap-1 text-base font-black text-[#5a3d00] dark:text-white"><span className="coin-spin inline-flex"><Emo n="coin" size={17} /></span> <CountUp value={s.coins.balance} /></span>
+          <A to="/shop" className="tap glass-tile px-2.5 py-2">
+            <span className="block text-[11px] font-bold text-slate-300">Coin</span>
+            <span className="flex items-center gap-1 text-base font-black text-white"><span className="coin-spin inline-flex"><Emo n="coin" size={17} /></span> <CountUp value={s.coins.balance} /></span>
           </A>
         </div>
       </section>

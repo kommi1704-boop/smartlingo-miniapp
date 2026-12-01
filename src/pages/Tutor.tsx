@@ -7,13 +7,34 @@ import { askLiveTutor, tutorIsLive, tutorErrorHint } from '../lib/api';
 import { demoReply, SUGGESTIONS } from '../lib/tutorDemo';
 import { learnerDigestLines } from '../lib/learner';
 import { generateRoadmap } from '../lib/roadmap';
-import { Button, Modal, Pill } from '../components/ui';
+import { Button, Modal } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { prettyDateTime } from '../lib/dates';
 import { toast } from '../store/ui';
 import { cx } from '../lib/utils';
 
 const PREFILL_KEY = 'smartlingo:tutor-prefill';
+
+// Learning modes: each pre-fills a starter the student completes (nothing is sent automatically).
+const MODES = [
+  { label: 'Grammatika', icon: 'bulb', color: '#3b82f6', text: 'Present Simple ni oddiy tushuntirib ber' },
+  { label: 'Tarjima', icon: 'globe', color: '#34d399', text: 'Inglizchaga tarjima qil: ' },
+  { label: 'Suhbat mashqi', icon: 'chat', color: '#8b5cf6', text: 'Keling, inglizcha suhbatlashamiz. Men o‘zimni tanishtiraman: ' },
+  { label: 'So‘z ma’nosi', icon: 'book', color: '#e0b72e', text: 'Bu so‘z nimani anglatadi: ' },
+] as const;
+
+// Voice input uses the browser's speech recognition where it exists (hidden elsewhere, e.g. some WebViews).
+interface Recognizer {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+  start(): void;
+  stop(): void;
+}
+const SpeechRec: (new () => Recognizer) | undefined =
+  typeof window === 'undefined' ? undefined : ((window as unknown as { SpeechRecognition?: new () => Recognizer; webkitSpeechRecognition?: new () => Recognizer }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => Recognizer }).webkitSpeechRecognition);
 
 export function Tutor() {
   const s = useApp();
@@ -32,6 +53,9 @@ export function Tutor() {
   const [busy, setBusy] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const recRef = useRef<Recognizer | null>(null);
+  const [listening, setListening] = useState(false);
 
   const conv = s.conversations.find((c) => c.id === activeId);
   const messages = conv?.messages ?? [];
@@ -88,6 +112,38 @@ export function Tutor() {
     }, 450);
   }
 
+  function toggleVoice() {
+    if (!SpeechRec) return;
+    if (listening) {
+      recRef.current?.stop();
+      return;
+    }
+    try {
+      const r = new SpeechRec();
+      r.lang = 'en-US';
+      r.interimResults = false;
+      r.onresult = (e) => {
+        const t = e.results?.[0]?.[0]?.transcript;
+        if (t) setInput((v) => (v ? `${v} ${t}` : t));
+      };
+      r.onend = () => setListening(false);
+      r.onerror = () => {
+        setListening(false);
+        toast('Mikrofon ishlamadi. Ruxsatni tekshiring', 'warn');
+      };
+      recRef.current = r;
+      r.start();
+      setListening(true);
+    } catch {
+      setListening(false);
+    }
+  }
+
+  function pickMode(text: string) {
+    setInput(text);
+    inputRef.current?.focus();
+  }
+
   function newChat() {
     setActiveId(newConversation());
     setHistoryOpen(false);
@@ -95,13 +151,13 @@ export function Tutor() {
 
   return (
     <div className="flex h-full min-h-[28rem] flex-col">
-      <header className="mb-3 flex items-center gap-3">
+      <header className="tutor-head mb-3 flex items-center gap-3">
         <Mascot size={52} mood={busy ? 'think' : 'happy'} title="Lingo" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-lg font-black leading-tight text-[#3b95e6] dark:text-sky-300">Lingo · AI Tutor</h1>
-          <div className="flex items-center gap-1.5">
-            {live === null ? <Pill>Tekshirilmoqda…</Pill> : live ? <Pill tone="green">Jonli AI</Pill> : <Pill tone="amber">Demo rejim</Pill>}
-            <span className="hidden truncate text-xs text-muted sm:inline">Darajangiz: {p.estimatedLevel}</span>
+          <h1 className="text-lg font-black leading-tight">Lingo · AI Tutor</h1>
+          <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-300">
+            {live === null ? <span>Tekshirilmoqda…</span> : live ? <span className="flex items-center gap-1.5"><span className="live-dot" />Jonli AI</span> : <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-300" />Demo rejim</span>}
+            <span className="truncate">· Daraja {p.estimatedLevel}</span>
           </div>
         </div>
         <Button variant="secondary" size="sm" icon="refresh" onClick={() => setHistoryOpen(true)} aria-label="Suhbatlar tarixi">
@@ -124,19 +180,31 @@ export function Tutor() {
         </p>
       )}
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto rounded-[28px] border-2 border-[#d6ebfb] bg-[linear-gradient(180deg,#f0f8ff,#f7fbff)] p-3.5 dark:border-line dark:bg-surface" role="log" aria-live="polite" aria-label="Suhbat">
+      <div className="tutor-log min-h-0 flex-1 space-y-3 overflow-y-auto p-3.5" role="log" aria-live="polite" aria-label="Suhbat">
         <Bubble role="assistant" demo={live === false}>
-          Salom, {p.name}! 👋 Men Lingoman. Grammatika, so‘z ma’nolari yoki inglizcha suhbat mashqi bo‘yicha yordam beraman. Pastdagi savollardan birini tanlang yoki o‘zingiz yozing.
+          Salom, {p.name}! Men Lingoman. Grammatika, so‘z ma’nolari yoki inglizcha suhbat mashqi bo‘yicha yordam beraman. Pastdagi savollardan birini tanlang yoki o‘zingiz yozing.
         </Bubble>
         {messages.map((m) => (
           <Bubble key={m.id} role={m.role} demo={m.demo} link={m.link}>{m.text}</Bubble>
         ))}
         {busy && (
-          <div className="flex gap-1.5 px-10 py-1" aria-label="Lingo yozmoqda">
-            {[0, 1, 2].map((i) => <span key={i} className="bounce-soft h-2 w-2 rounded-full bg-emerald-400" style={{ animationDelay: `${i * 0.15}s` }} />)}
+          <div className="flex items-end gap-1.5" aria-label="Lingo yozmoqda">
+            <Mascot size={30} animate={false} className="mb-1" />
+            <div className="bubble-ai flex gap-1.5 px-4 py-3.5">
+              {[0, 1, 2].map((i) => <span key={i} className="bounce-soft h-2 w-2 rounded-full bg-sky-400" style={{ animationDelay: `${i * 0.15}s` }} />)}
+            </div>
           </div>
         )}
         <div ref={bottom} />
+      </div>
+
+      <div className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1" aria-label="O‘rganish rejimlari">
+        {MODES.map((m) => (
+          <button key={m.label} type="button" className="mode-chip" style={{ ['--sk' as string]: m.color }} onClick={() => pickMode(m.text)}>
+            <span><Icon name={m.icon} className="h-4 w-4" /></span>
+            {m.label}
+          </button>
+        ))}
       </div>
 
       {messages.length < 3 && (
@@ -159,6 +227,7 @@ export function Tutor() {
         <label htmlFor="chat-input" className="sr-only">Xabar yozing</label>
         <textarea
           id="chat-input"
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -169,9 +238,12 @@ export function Tutor() {
           }}
           rows={1}
           maxLength={800}
-          placeholder="Savol yoki inglizcha gap yozing…"
+          placeholder="Savol yoki gap yozing…"
           className="max-h-32 min-h-[2.75rem] flex-1 resize-none rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5 text-base outline-none focus:border-leaf"
         />
+        {SpeechRec && (
+          <Button type="button" variant="secondary" size="lg" icon="mic" onClick={toggleVoice} aria-label={listening ? 'Yozishni to‘xtatish' : 'Ovoz bilan yozish'} aria-pressed={listening} className={cx('!px-3.5', listening && 'mic-on')} />
+        )}
         <Button type="submit" size="lg" disabled={!input.trim() || busy} aria-label="Yuborish" className="!px-4">
           <Icon name="send" />
         </Button>
@@ -217,7 +289,7 @@ function Bubble({ role, children, demo, link }: { role: 'user' | 'assistant'; ch
       <div className={cx('max-w-[84%] px-4 py-2.5 text-[15px] leading-relaxed', mine ? 'bubble-me' : 'bubble-ai')}>
         <p className="whitespace-pre-line">{children}</p>
         {link && (
-          <A to={link.route} className="mt-2 inline-flex items-center gap-1 rounded-xl bg-white/20 px-3 py-1.5 text-xs font-bold text-white">
+          <A to={link.route} className="mt-2 inline-flex items-center gap-1 rounded-xl bg-sky-500/15 px-3 py-1.5 text-xs font-bold text-sky-700 dark:bg-white/15 dark:text-white">
             {link.label} <Icon name="right" className="h-3.5 w-3.5" />
           </A>
         )}

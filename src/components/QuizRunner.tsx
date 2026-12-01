@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ContentKind, Quiz } from '../types';
 import { finishQuiz, type QuizItemResult, type QuizOutcome } from '../store/actions';
-import { Button, Card, ProgressBar, ProgressRing } from './ui';
+import { Button, ProgressBar, ProgressRing } from './ui';
 import { Icon } from './Icon';
 import { haptic } from '../lib/telegram';
 import { playSfx } from '../lib/sfx';
@@ -61,12 +61,16 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
     const ratio = outcome.total ? outcome.score / outcome.total : 0;
     const msg =
       ratio === 1 ? 'Ofarin — hammasi to‘g‘ri chiqdi!' : ratio >= 0.8 ? 'Zo‘r natija, bir-ikki tasini ham tuzatib olamiz' : ratio >= 0.6 ? 'Bajarildi — shunday davom eting' : 'Bu safar chiqmadi, mayli — xatolar eng yaxshi ustoz. Yana urinamiz';
+    const stars = ratio === 1 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.4 ? 1 : 0;
     const mood: Mood = ratio === 1 ? 'cheer' : ratio >= 0.6 ? 'happy' : 'think';
     return (
-      <Card className="pop-in relative text-center">
+      <div className="reward-card pop-in">
         {ratio >= 0.8 && <Confetti count={30} />}
         <div className="flex justify-center"><Mascot mood={mood} size={92} /></div>
-        <div className="mt-1 flex justify-center">
+        <div className="mt-2 flex justify-center gap-1.5" aria-label={`${stars} / 3 yulduz`}>
+          {[0, 1, 2].map((n) => <span key={n} className={cx('reward-star', n >= stars && 'off')} style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}
+        </div>
+        <div className="mt-3 flex justify-center">
           <ProgressRing value={ratio * 100} size={110} stroke={11}>
             <div>
               <div className="text-2xl font-extrabold">{outcome.score}/{outcome.total}</div>
@@ -75,16 +79,17 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
           </ProgressRing>
         </div>
         <p className="mt-3 text-lg font-bold">{msg}</p>
-        <p className="mt-1 text-sm text-muted">
-          +{outcome.xp} XP{outcome.firstCompletion ? ' (birinchi marta bajarildi uchun bonus bilan)' : ''}
-          {outcome.mistakes > 0 && ` · ${outcome.mistakes} ta xato “Xatolar daftari”ga saqlandi`}
+        <div className="mt-2"><span className="xp-chip">+{outcome.xp} XP</span></div>
+        <p className="mt-2 text-xs text-slate-300">
+          {outcome.firstCompletion ? 'Birinchi marta bajarildi uchun bonus bilan. ' : ''}
+          {outcome.mistakes > 0 && `${outcome.mistakes} ta xato “Xatolar daftari”ga saqlandi`}
         </p>
-        {outcome.xpNote && <p className="mt-1 text-xs text-muted">{outcome.xpNote}</p>}
+        {outcome.xpNote && <p className="mt-1 text-xs text-slate-300">{outcome.xpNote}</p>}
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button variant="secondary" icon="refresh" onClick={restart}>Qayta urinish</Button>
           {onExit && <Button onClick={onExit}>{exitLabel}</Button>}
         </div>
-      </Card>
+      </div>
     );
   }
 
@@ -96,7 +101,7 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
         <span className="text-sm font-semibold text-muted">Savol {idx + 1}/{questions.length}</span>
         <ProgressBar value={((idx + (picked !== null ? 1 : 0)) / questions.length) * 100} className="flex-1" label="Test jarayoni" />
       </div>
-      <Card>
+      <div className="q-card">
         <p className="text-lg font-bold leading-snug">{q.q}</p>
         <div className="mt-4 grid gap-2.5" role="group" aria-label="Javob variantlari">
           {q.options.map((o, i) => {
@@ -111,7 +116,7 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
                 onClick={() => choose(i)}
                 aria-pressed={isPicked}
                 className={cx(
-                  'flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3 text-left text-[15px] font-medium transition',
+                  'q-opt flex w-full items-center gap-3 rounded-2xl border-2 px-3.5 py-3.5 text-left text-[15px] font-medium',
                   !show && 'border-line bg-surface hover:border-sky-400 hover:bg-surface2',
                   show && isCorrect && 'correct-pop border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-100',
                   show && isPicked && !isCorrect && 'shake-x border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-500/15 dark:text-rose-100',
@@ -128,11 +133,11 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
         </div>
         {picked !== null && (
           <div className={cx('slide-up mt-4 rounded-2xl p-3.5 text-sm', picked === q.answer ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-100')} aria-live="polite">
-            <p className="font-bold">{picked === q.answer ? 'To‘g‘ri! ✅' : `Noto‘g‘ri. To‘g‘ri javob: ${q.options[q.answer]}`}</p>
+            <p className="font-bold">{picked === q.answer ? 'To‘g‘ri, barakalla!' : `Noto‘g‘ri. To‘g‘ri javob: ${q.options[q.answer]}`}</p>
             <p className="mt-1">{q.explain}</p>
           </div>
         )}
-      </Card>
+      </div>
       <div className="mt-4 flex justify-end">
         <Button onClick={next} disabled={picked === null}>
           {idx + 1 < questions.length ? 'Keyingi savol' : 'Natijani ko‘rish'}
