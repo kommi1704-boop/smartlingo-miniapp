@@ -11,6 +11,7 @@ import { QuizRunner } from '../components/QuizRunner';
 import { Button, Card, Empty, LevelBadge, PageHeader, Pill, Section } from '../components/ui';
 import { Highlightable } from '../components/Highlightable';
 import { VoicePicker, SpeedChips, useVoices } from '../components/VoicePicker';
+import { LessonSteps, Player } from '../components/LessonKit';
 import { playLines, setPrefs, stopSpeaking, ttsAvailable } from '../lib/tts';
 import { haptic } from '../lib/telegram';
 import { toast } from '../store/ui';
@@ -168,7 +169,7 @@ export function AiReadingCard() {
                   <Card className="mt-2">
                     <Highlightable storeKey={`gentext:${today()}:${interest}`} paragraphs={paras} terms={terms} className="space-y-2.5 text-[16px] leading-relaxed" />
                   </Card>
-                  <Section title="🔤 So‘zlar yordami">
+                  <Section title="So‘zlar yordami">
                     <div className="grid gap-2 sm:grid-cols-2">
                       {data.words.map((w) => {
                         const inVocab = VOCAB.find((v) => v.en.toLowerCase() === w.en.toLowerCase());
@@ -292,7 +293,8 @@ export function ReadingPage({ id }: { id: string }) {
 
   return (
     <div>
-      <PageHeader back="/reading" emo="book" title={passage.title} subtitle={`${wordCount(passage.text)} ta so‘z`} right={<LevelBadge level={passage.level} />} />
+      <PageHeader back="/reading" emo="book" title={passage.title} subtitle={`${wordCount(passage.text)} ta so‘z · taxminan ${Math.max(1, Math.round(wordCount(passage.text) / 120))} daqiqa`} right={<LevelBadge level={passage.level} />} />
+      <LessonSteps steps={['O‘qing', 'Savollar', 'Natija']} current={quiz ? 1 : 0} accent="#8b5cf6" />
 
       <Card>
         {active && (
@@ -313,23 +315,23 @@ export function ReadingPage({ id }: { id: string }) {
           className="space-y-3 text-[16px] leading-relaxed"
         />
         {tts && (
-          <div className="mt-4 rounded-2xl bg-surface2 p-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="sm" icon={playing ? 'stop' : 'volume'} onClick={togglePlay}>{playing ? 'To‘xtatish' : 'Matnni tinglash'}</Button>
-              <SpeedChips rate={prefs.rate} onChange={(r) => { setPrefs({ rate: r }); if (playing) play(Math.max(0, line)); }} />
-            </div>
-            <button type="button" className="mt-2 text-xs font-semibold text-sky-600 underline dark:text-sky-300" onClick={() => setShowVoice(!showVoice)} aria-expanded={showVoice}>
-              {showVoice ? 'Ovoz sozlamalarini yopish' : 'Ovozni almashtirish'}
-            </button>
-            {showVoice && <div className="slide-up mt-2 border-t border-line pt-3"><VoicePicker compact /></div>}
-            <p className="mt-2 text-xs text-muted">Qurilma ovozi (TTS) o‘qiydi, yozib olingan audio emas. Ostiga chizilgan so‘zni bosing — ma’nosi chiqadi.</p>
+          <div className="mt-4">
+            <Player playing={playing} onToggle={togglePlay} title="Matnni tinglang" hint="Ostiga chizilgan so‘zni bosing, ma’nosi chiqadi" accent="#8b5cf6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <SpeedChips rate={prefs.rate} onChange={(r) => { setPrefs({ rate: r }); if (playing) play(Math.max(0, line)); }} />
+                <button type="button" className="text-xs font-semibold text-sky-300 underline" onClick={() => setShowVoice(!showVoice)} aria-expanded={showVoice}>
+                  {showVoice ? 'Ovoz sozlamalarini yopish' : 'Ovozni almashtirish'}
+                </button>
+              </div>
+            </Player>
+            {showVoice && <div className="slide-up mt-2 rounded-2xl border border-line bg-surface2 p-3"><VoicePicker compact /></div>}
           </div>
         )}
       </Card>
 
       {!quiz && (
         <>
-          <Section title="🔤 So‘zlar yordami">
+          <Section title="So‘zlar yordami">
             <div className="grid gap-2 sm:grid-cols-2">
               {passage.vocab.map((v) => (
                 <div key={v.en} className="flex items-center justify-between rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-sm">

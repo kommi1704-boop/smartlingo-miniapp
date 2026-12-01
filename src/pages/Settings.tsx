@@ -7,6 +7,7 @@ import { tutorIsLive } from '../lib/api';
 import { deleteOnline, setSyncEnabled, syncUserDisabled, useSync } from '../lib/sync';
 import { hasSession, isTelegram, isWebSession, shareToTelegram } from '../lib/telegram';
 import { WebLogin } from '../components/WebLogin';
+import { playSfx } from '../lib/sfx';
 import { Button, Card, Chip, Modal, Notice, PageHeader, Pill, Section } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { ACCENTS, BACKGROUNDS } from '../lib/theme';
@@ -59,6 +60,25 @@ function SyncBlock() {
         <div className="mt-1 text-xs text-muted">Natija (XP, so‘zlar, nishonlar) Telegram hisobingiz bilan bog‘lab saqlanadi. Telefon almashsangiz, tiklanadi. O‘chirsangiz, onlayn nusxa o‘chiriladi.</div>
       </div>
       <Switch checked={!off} onChange={(v) => void setSyncEnabled(v)} label="Onlayn saqlash" />
+    </div>
+  );
+}
+
+function VolumeRow({ label, value, onChange, onCommit }: { label: string; value: number; onChange: (v: number) => void; onCommit?: () => void }) {
+  return (
+    <div className="flex items-center gap-3 pb-2.5 pl-1">
+      <span className="w-36 shrink-0 text-xs font-semibold text-muted">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={Math.round(value * 100)}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+        onPointerUp={onCommit}
+        aria-label={label}
+        className="h-2 flex-1 cursor-pointer accent-emerald-500"
+      />
+      <span className="w-9 text-right text-xs font-bold tnum">{Math.round(value * 100)}%</span>
     </div>
   );
 }
@@ -239,8 +259,20 @@ export function Settings() {
           <Row title="Tebranish (haptik)" hint="Javob to‘g‘ri/noto‘g‘ri bo‘lganda (Telegram ichida)">
             <Switch checked={s.settings.haptics} onChange={(v) => updateSettings({ haptics: v })} label="Haptik signal" />
           </Row>
-          <Row title="Qisqa ovozli signallar" hint="To‘g‘ri/noto‘g‘ri javob va yangi daraja uchun">
-            <Switch checked={s.settings.sound} onChange={(v) => updateSettings({ sound: v })} label="Ovozli signallar" />
+          <Row title="Ovozli effektlar" hint="To‘g‘ri/noto‘g‘ri javob, mukofot va yutuqlar uchun yumshoq tovushlar">
+            <Switch checked={s.settings.sound} onChange={(v) => updateSettings({ sound: v })} label="Ovozli effektlar" />
+          </Row>
+          {s.settings.sound && (
+            <VolumeRow label="Effektlar balandligi" value={s.settings.sfxVolume ?? 0.8} onChange={(v) => updateSettings({ sfxVolume: v })} onCommit={() => playSfx('pop')} />
+          )}
+          <Row title="Fon musiqasi" hint="Sokin fon musiqasi. Faqat siz yoqsangiz va ekranga tegganingizdan keyin boshlanadi. Tinglash va Gaplashishda o‘chib turadi">
+            <Switch checked={s.settings.music === true} onChange={(v) => updateSettings({ music: v })} label="Fon musiqasi" />
+          </Row>
+          {s.settings.music === true && (
+            <VolumeRow label="Musiqa balandligi" value={s.settings.musicVolume ?? 0.5} onChange={(v) => updateSettings({ musicVolume: v })} />
+          )}
+          <Row title="Inglizcha o‘qish ovozi" hint="O‘chirilsa, matn va so‘zlarni ovoz chiqarib o‘qish ishlamaydi">
+            <Switch checked={s.settings.voice !== false} onChange={(v) => updateSettings({ voice: v })} label="Inglizcha o‘qish ovozi" />
           </Row>
         </Card>
       </Section>

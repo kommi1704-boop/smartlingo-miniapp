@@ -9,6 +9,7 @@ import { hasSession } from './lib/telegram';
 import { startSessionKeepAlive } from './lib/webSession';
 import { Shell, TAB_ROOTS } from './components/Shell';
 import { Overlays } from './components/Overlays';
+import { MusicController } from './components/MusicController';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Button, Empty } from './components/ui';
 import { Landing } from './pages/Landing';
@@ -156,6 +157,7 @@ export function App() {
         <ErrorBoundary key={path}>{body}</ErrorBoundary>
       </Shell>
       <Overlays />
+      <MusicController />
     </>
   );
 }

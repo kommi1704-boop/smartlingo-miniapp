@@ -1554,3 +1554,27 @@ html.dark[data-bg='nebula'] body {
 .live-dot { display: inline-block; height: 8px; width: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: lp-glow 1.8s ease-in-out infinite; }
 .mic-on { animation: lp-glow 1s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(244,63,94,.25); }
 @media (prefers-reduced-motion: reduce) { .live-dot, .mic-on { animation: none; } }
+
+/* ---- Lesson cards (shared by Grammar / Reading / Listening / Speaking / Writing lists) ---- */
+.lesson-card:hover { border-color: color-mix(in srgb, var(--sk) 55%, transparent); box-shadow: 0 14px 30px -22px var(--sk); }
+.lesson-next { box-shadow: 0 0 0 3px color-mix(in srgb, var(--sk) 18%, transparent), 0 16px 34px -22px var(--sk); }
+.lesson-art { position: relative; display: block; height: 52px; width: 52px; flex-shrink: 0; }
+.lesson-art > i { position: absolute; inset: 6px -2px -2px 6px; border-radius: 16px; background: linear-gradient(135deg, var(--sk), color-mix(in srgb, var(--sk) 45%, #0a1128)); opacity: .28; transform: rotate(8deg); }
+.lesson-tile { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: color-mix(in srgb, var(--sk) 16%, var(--c-surface)); border: 1px solid color-mix(in srgb, var(--sk) 40%, transparent); }
+.lesson-tile.is-done { color: #fff; border-color: transparent; background: linear-gradient(135deg, #34d399, #10b981); }
+
+/* ---- Lesson detail: steps + audio player ---- */
+.step-dot { display: inline-flex; height: 26px; width: 26px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; font-size: 12px; font-weight: 800; color: var(--c-muted); background: var(--c-surface2); border: 1px solid var(--c-line); transition: all .3s ease; }
+.step-dot.is-active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--sk), color-mix(in srgb, var(--sk) 55%, #0a1128)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sk) 22%, transparent); }
+.step-dot.is-done { color: #fff; border-color: transparent; background: linear-gradient(135deg, #34d399, #10b981); }
+.step-line { background: var(--c-line); transition: background .4s ease; }
+.step-line.is-done { background: #34d399; }
+.player-card { position: relative; overflow: hidden; border-radius: 26px; padding: 16px; color: #fff; background: radial-gradient(90% 130% at 100% 0%, color-mix(in srgb, var(--sk) 40%, transparent), transparent 60%), radial-gradient(70% 110% at 0% 100%, rgba(59,130,246,.35), transparent 65%), linear-gradient(180deg, #0a1128, #111c3d); box-shadow: 0 20px 46px -26px color-mix(in srgb, var(--sk) 70%, #3b82f6), inset 0 1px 0 rgba(255,255,255,.1); }
+.player-btn { position: relative; display: flex; height: 64px; width: 64px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; color: #0a1128; background: linear-gradient(135deg, #fff, color-mix(in srgb, var(--sk) 55%, #fff)); box-shadow: 0 10px 26px -8px var(--sk); transition: transform .15s ease; }
+.player-btn:active { transform: scale(.94); }
+.player-btn.is-on::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--sk); animation: lp-glow 1.2s ease-in-out infinite; }
+.wave { display: flex; height: 30px; align-items: center; gap: 3px; margin-top: 4px; }
+.wave i { display: block; width: 4px; border-radius: 3px; background: linear-gradient(180deg, color-mix(in srgb, var(--sk) 70%, #fff), var(--sk)); opacity: .45; transform-origin: center; }
+.wave.is-on i { opacity: 1; animation: wave-bounce .9s ease-in-out infinite; }
+@keyframes wave-bounce { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1.15); } }
+@media (prefers-reduced-motion: reduce) { .wave.is-on i, .player-btn.is-on::after { animation: none; } }

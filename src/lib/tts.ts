@@ -1,3 +1,4 @@
+import { getState } from '../store/store';
 // Browser/device text-to-speech (Web Speech API). This is NOT recorded audio:
 // it is the device's synthetic voice reading English text. Quality depends on the voices installed
 // on the phone/computer, so the app ranks the available English voices, lets the learner choose one,
@@ -241,7 +242,7 @@ function naturalPair(): [string, string] {
 
 /** Speaks one short text (a word or sentence) with the learner's chosen voice and speed. */
 export function speak(text: string, opts: { rate?: number; onEnd?: () => void; onError?: () => void } = {}): boolean {
-  if (!ttsAvailable()) return false;
+  if (!ttsAvailable() || getState().settings.voice === false) return false;
   stopSpeaking();
   const my = ++session;
   const voice = primaryVoice();

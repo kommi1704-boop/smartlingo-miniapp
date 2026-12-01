@@ -417,6 +417,12 @@ export interface Settings {
   dailyWordGoal: number;
   haptics: boolean;
   sound: boolean; // short feedback sounds (correct / wrong / level-up)
+  /** Optional ambient background music (OFF by default, never starts before a tap). */
+  music?: boolean;
+  musicVolume?: number; // 0..1 (default 0.5)
+  sfxVolume?: number; // 0..1 (default 0.8)
+  /** English read-aloud voice (text-to-speech). Undefined = on. */
+  voice?: boolean;
   showTranslation: boolean; // flashcards: show Uzbek by default
   /** Last app version whose "what's new" card was seen (lib/version.ts APP_VERSION). */
   seenVersion?: string;

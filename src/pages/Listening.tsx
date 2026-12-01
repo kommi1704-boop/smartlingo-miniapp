@@ -8,6 +8,7 @@ import { Button, Card, Empty, LevelBadge, Notice, PageHeader, Pill } from '../co
 import { parseTranscript, playLines, setPrefs, stopSpeaking, ttsAvailable } from '../lib/tts';
 import { Highlightable } from '../components/Highlightable';
 import { SpeedChips, VoicePicker, useVoices } from '../components/VoicePicker';
+import { LessonSteps, Player } from '../components/LessonKit';
 
 export function ListeningList() {
   const s = useApp();
@@ -92,25 +93,26 @@ export function ListeningPage({ id }: { id: string }) {
   return (
     <div>
       <PageHeader back="/listening" emo="headset" title={act.title} subtitle="Tinglash mashqi" right={<LevelBadge level={act.level} />} />
+      <LessonSteps steps={['Tinglang', 'Savollar', 'Natija']} current={quiz ? 1 : 0} accent="#e0b72e" />
       <Card>
         <p className="text-sm font-semibold text-muted">Vaziyat</p>
         <p className="mt-1">{act.situationUz}</p>
 
-        <div className="mt-4 rounded-2xl bg-surface2 p-3.5">
+        <div className="mt-4">
           {tts ? (
             <>
-              <p className="text-xs text-muted">Qurilma ovozi (TTS) — yozib olingan audio emas</p>
-              <div className="mt-2 flex flex-wrap items-center gap-3">
-                <Button icon={playing ? 'stop' : 'play'} onClick={toggle}>{playing ? 'To‘xtatish' : 'Tinglash'}</Button>
-                <SpeedChips rate={prefs.rate} onChange={changeSpeed} />
-              </div>
-              <button type="button" className="mt-2.5 text-xs font-semibold text-sky-600 underline dark:text-sky-300" onClick={() => setShowVoice(!showVoice)} aria-expanded={showVoice}>
-                {showVoice ? 'Ovoz sozlamalarini yopish' : 'Ovozni almashtirish / ovoz tushunarsiz bo‘lsa'}
-              </button>
-              {showVoice && <div className="slide-up mt-2 border-t border-line pt-3"><VoicePicker /></div>}
+              <Player playing={playing} onToggle={toggle} title="Tinglashni boshlang" hint="Qurilma ovozi (TTS)" accent="#e0b72e">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <SpeedChips rate={prefs.rate} onChange={changeSpeed} />
+                  <button type="button" className="text-xs font-semibold text-sky-300 underline" onClick={() => setShowVoice(!showVoice)} aria-expanded={showVoice}>
+                    {showVoice ? 'Ovoz sozlamalarini yopish' : 'Ovozni almashtirish'}
+                  </button>
+                </div>
+              </Player>
+              {showVoice && <div className="slide-up mt-2 rounded-2xl border border-line bg-surface2 p-3"><VoicePicker /></div>}
             </>
           ) : (
-            <p className="text-sm">🔇 Bu qurilmada ovoz mavjud emas. Mashq transkript asosida bajariladi.</p>
+            <p className="rounded-2xl bg-surface2 p-3.5 text-sm">Bu qurilmada ovoz mavjud emas. Mashq transkript asosida bajariladi.</p>
           )}
         </div>
 
