@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ContentKind, Quiz } from '../types';
 import { finishQuiz, type QuizItemResult, type QuizOutcome } from '../store/actions';
 import { Button, ProgressBar, ProgressRing } from './ui';
@@ -26,6 +26,9 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
   const [picked, setPicked] = useState<number | null>(null);
   const [items, setItems] = useState<QuizItemResult[]>([]);
   const [outcome, setOutcome] = useState<QuizOutcome | null>(null);
+  useEffect(() => {
+    if (outcome) playSfx('reward');
+  }, [outcome]);
 
   const q = questions[idx];
 

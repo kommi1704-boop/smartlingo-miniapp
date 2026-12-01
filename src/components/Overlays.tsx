@@ -13,7 +13,7 @@ export function Overlays() {
   useEffect(() => {
     if (current) {
       haptic('success');
-      playSfx('levelup');
+      playSfx(current.title.startsWith('Yangi nishon') ? 'achievement' : 'levelup');
     }
   }, [current]);
 
