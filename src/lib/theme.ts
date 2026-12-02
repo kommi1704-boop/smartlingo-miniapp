@@ -55,7 +55,8 @@ export function applyTheme(theme: Settings['theme'], bg: string = 'doodle', acce
   if (style === 'custom' && customBg) html.style.setProperty('--bg-custom', `url("${customBg}")`);
   else html.style.removeProperty('--bg-custom');
   applyAccent(accent);
-  const color = dark ? '#0b1020' : '#f3f5fc';
+  // match the page background (body in index.css) so Telegram's header / the browser bar blend in
+  const color = dark ? '#0e1621' : '#f5faf7';
   setTgColors(color);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', color);
