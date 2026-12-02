@@ -242,7 +242,7 @@ export function Dashboard() {
       </Section>
 
       {/* ---------- E. Daily challenge ---------- */}
-      <Section title="Kunlik challenge" action={<A to="/shop" className="text-sm font-semibold text-accent dark:text-[#7ee2a8]">Vazifalar →</A>}>
+      <Section title="Kunlik challenge" action={<A to="/shop" className="text-sm font-semibold text-accent dark:text-[var(--c-leaf-soft)]">Vazifalar →</A>}>
         <div className="mb-2 flex items-center justify-between text-xs text-muted">
           <span className="font-semibold">Bugungi missiyalar</span>
           <span className="font-extrabold tabular-nums">{missionsDone}/{missions.length} olingan</span>
@@ -333,7 +333,7 @@ export function Dashboard() {
                 );
               })
             )}
-            <A to="/progress" className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-accent dark:text-[#7ee2a8]">
+            <A to="/progress" className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-accent dark:text-[var(--c-leaf-soft)]">
               To‘liq progress va nishonlar ({Object.keys(s.badges).length}/{BADGES.length}) <Icon name="right" className="h-3.5 w-3.5" />
             </A>
           </div>

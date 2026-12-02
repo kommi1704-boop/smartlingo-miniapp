@@ -18,7 +18,7 @@ import { Mascot } from './Mascot';
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 const VARIANT: Record<Variant, string> = {
   primary:
-    'bg-[linear-gradient(180deg,#5fd695,#58cc83)] text-white shadow-[0_3px_0_0_#3fae68] hover:brightness-[1.04] active:translate-y-[2px] active:shadow-[0_1px_0_0_#3fae68]',
+    'bg-[linear-gradient(180deg,var(--c-nav-hi),var(--c-leaf))] text-white shadow-[0_3px_0_0_var(--c-leaf-lo)] hover:brightness-[1.04] active:translate-y-[2px] active:shadow-[0_1px_0_0_var(--c-leaf-lo)]',
   secondary:
     'bg-surface text-ink border-2 border-line shadow-[0_2px_0_0_var(--c-line)] hover:border-accent2/60 active:translate-y-[2px] active:shadow-none',
   ghost: 'bg-transparent text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400',
@@ -100,7 +100,7 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
       className={cx(
         'shrink-0 rounded-full border-2 px-3.5 py-1.5 text-sm font-bold transition',
         active
-          ? 'border-transparent bg-[linear-gradient(180deg,#5fd695,#58cc83)] text-white shadow-[0_2px_0_0_#3fae68]'
+          ? 'border-transparent bg-[linear-gradient(180deg,var(--c-nav-hi),var(--c-leaf))] text-white shadow-[0_2px_0_0_var(--c-leaf-lo)]'
           : 'border-line bg-surface text-ink hover:border-leaf/60',
       )}
     >
@@ -140,7 +140,7 @@ export function ProgressRing({ value, size = 84, stroke = 9, children }: { value
         />
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#58cc83" />
+            <stop offset="0%" stopColor="var(--c-leaf)" />
             <stop offset="100%" stopColor="#48b8f5" />
           </linearGradient>
         </defs>
@@ -295,7 +295,7 @@ export function Section({ title, action, children }: { title: string; action?: R
     <section className="mt-6">
       <div className="mb-2.5 flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-[15px] font-extrabold tracking-tight">
-          <span className="h-2.5 w-2.5 rounded-full bg-[linear-gradient(135deg,#58cc83,#48b8f5)]" aria-hidden />
+          <span className="h-2.5 w-2.5 rounded-full bg-[linear-gradient(135deg,var(--c-leaf),#48b8f5)]" aria-hidden />
           {title}
         </h2>
         {action}

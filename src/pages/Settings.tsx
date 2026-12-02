@@ -302,7 +302,7 @@ export function Settings() {
           onClick={() => navigate('/notify')}
           className="flex cursor-pointer items-center gap-3 transition hover:border-accent/40"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent dark:bg-accent/20 dark:text-[#7ee2a8]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent dark:bg-accent/20 dark:text-[var(--c-leaf-soft)]">
             <Icon name="bell" />
           </span>
           <span className="min-w-0 flex-1">

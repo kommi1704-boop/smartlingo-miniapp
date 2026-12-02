@@ -1200,6 +1200,9 @@ html[data-accent='pink'] {
   --c-aurora: oklch(59.2% 0.249 0.584);
 }
 html.dark[data-accent='pink'] {
+  --c-app: #0e1621;
+  --c-surface2: color-mix(in srgb, var(--color-emerald-500) 7%, #1f2d3d);
+  --c-line: color-mix(in srgb, var(--color-emerald-500) 8%, #263749);
   --c-leaf: var(--color-emerald-400);
   --c-accent: var(--color-emerald-400);
 }
@@ -1250,6 +1253,9 @@ html[data-accent='red'] {
   --c-aurora: oklch(57.7% 0.245 27.325);
 }
 html.dark[data-accent='red'] {
+  --c-app: #0e1621;
+  --c-surface2: color-mix(in srgb, var(--color-emerald-500) 7%, #1f2d3d);
+  --c-line: color-mix(in srgb, var(--color-emerald-500) 8%, #263749);
   --c-leaf: var(--color-emerald-400);
   --c-accent: var(--color-emerald-400);
 }
@@ -1300,6 +1306,9 @@ html[data-accent='blue'] {
   --c-aurora: oklch(58.8% 0.158 241.966);
 }
 html.dark[data-accent='blue'] {
+  --c-app: #0e1621;
+  --c-surface2: color-mix(in srgb, var(--color-emerald-500) 7%, #1f2d3d);
+  --c-line: color-mix(in srgb, var(--color-emerald-500) 8%, #263749);
   --c-leaf: var(--color-emerald-400);
   --c-accent: var(--color-emerald-400);
 }
@@ -1350,6 +1359,9 @@ html[data-accent='purple'] {
   --c-aurora: oklch(54.1% 0.281 293.009);
 }
 html.dark[data-accent='purple'] {
+  --c-app: #0e1621;
+  --c-surface2: color-mix(in srgb, var(--color-emerald-500) 7%, #1f2d3d);
+  --c-line: color-mix(in srgb, var(--color-emerald-500) 8%, #263749);
   --c-leaf: var(--color-emerald-400);
   --c-accent: var(--color-emerald-400);
 }
@@ -1400,6 +1412,9 @@ html[data-accent='orange'] {
   --c-aurora: oklch(64.6% 0.222 41.116);
 }
 html.dark[data-accent='orange'] {
+  --c-app: #0e1621;
+  --c-surface2: color-mix(in srgb, var(--color-emerald-500) 7%, #1f2d3d);
+  --c-line: color-mix(in srgb, var(--color-emerald-500) 8%, #263749);
   --c-leaf: var(--color-emerald-400);
   --c-accent: var(--color-emerald-400);
 }

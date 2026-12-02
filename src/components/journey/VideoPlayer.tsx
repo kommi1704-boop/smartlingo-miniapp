@@ -63,7 +63,7 @@ export function VideoPlayer({ videoId, title, channel, noteUz, compact }: { vide
             href={`https://www.youtube.com/watch?v=${videoId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-auto inline-flex items-center gap-1 text-[11.5px] font-bold text-accent dark:text-[#7ee2a8]"
+            className="ml-auto inline-flex items-center gap-1 text-[11.5px] font-bold text-accent dark:text-[var(--c-leaf-soft)]"
           >
             <Icon name="globe" className="h-3.5 w-3.5" /> Brauzerda ochish
           </a>

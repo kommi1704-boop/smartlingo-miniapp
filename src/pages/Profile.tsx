@@ -155,7 +155,7 @@ export function Profile() {
             <h1 className={cx('truncate text-2xl font-extrabold leading-tight', nameCls)}>{p.name}</h1>
             {equippedTitle && <p className="mt-0.5 text-sm font-bold text-gold">{equippedTitle.name}</p>}
             <p className="mt-1 text-sm font-extrabold">
-              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-accent dark:text-[#7ee2a8]">{rank.tier.name}</span>{' '}
+              <span className="rounded-full bg-accent/15 px-2.5 py-0.5 text-accent dark:text-[var(--c-leaf-soft)]">{rank.tier.name}</span>{' '}
               <span className="font-bold">{fmt(rating)} reyting</span>
             </p>
           </div>
@@ -407,7 +407,7 @@ export function Profile() {
       {/* Settings + all sections — everything stays reachable with the 5-tab nav */}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <A to="/more" className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:border-accent/40">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/12 text-accent dark:bg-accent/20 dark:text-[#7ee2a8]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent/12 text-accent dark:bg-accent/20 dark:text-[var(--c-leaf-soft)]">
             <Icon name="grid" />
           </span>
           <span className="min-w-0 flex-1">

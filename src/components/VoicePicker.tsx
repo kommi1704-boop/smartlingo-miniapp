@@ -44,7 +44,7 @@ function NaturalVoice({ compact }: { compact?: boolean }) {
 
   return (
     <div className="rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-3 dark:border-sky-400/30 dark:bg-sky-500/10">
-      <p className="flex items-center gap-1.5 text-sm font-bold">✨ Tabiiy ovoz <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">SINOV</span></p>
+      <p className="flex items-center gap-1.5 text-sm font-bold">✨ Tabiiy ovoz <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-400/20 dark:text-amber-200">SINOV</span></p>
       {!compact && (
         <p className="mt-1 text-xs text-muted">
           Telefon ovozi yoqmasa, bepul tabiiyroq ovozni yoqing. U bir marta yuklab olinadi (taxminan 90 MB, Wi‑Fi tavsiya etiladi), keyin internetsiz ishlaydi. Faqat inglizcha. Eski telefonlarda sekin bo‘lishi mumkin.

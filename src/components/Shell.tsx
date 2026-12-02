@@ -109,7 +109,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     aria-current={isActive(path, n.path) ? 'page' : undefined}
                     className={cx(
                       'flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-bold transition',
-                      isActive(path, n.path) ? 'bg-[linear-gradient(135deg,#58cc83,#48b8f5)] text-white shadow-[0_6px_16px_-6px_rgba(88,204,131,0.6)]' : 'text-muted hover:bg-surface2 hover:text-ink',
+                      isActive(path, n.path) ? 'bg-[linear-gradient(135deg,var(--c-leaf),#48b8f5)] text-white shadow-[0_6px_16px_-6px_rgba(var(--tint-leaf),0.6)]' : 'text-muted hover:bg-surface2 hover:text-ink',
                     )}
                   >
                     <Icon name={n.icon} className="h-[18px] w-[18px]" />
@@ -143,13 +143,13 @@ export function Shell({ children }: { children: ReactNode }) {
               <span className="text-[15px] font-extrabold tracking-tight">SmartLingo</span>
             </A>
             <div className="flex items-center gap-1.5">
-              <StatPill to="/progress" label="Kunlik seriya va progress" className="bg-coral/25 text-rose-600">
+              <StatPill to="/progress" label="Kunlik seriya va progress" className="bg-coral/25 text-rose-600 dark:bg-coral/15 dark:text-[#ffb3a6]">
                 <span className="flame-dance inline-flex"><Emo n="flame" size={16} /></span> {streak}
               </StatPill>
-              <StatPill to="/progress" label="XP va daraja" className="bg-sky-500/15 text-sky-600">
+              <StatPill to="/progress" label="XP va daraja" className="bg-sky-500/15 text-sky-600 dark:bg-sky-400/15 dark:text-sky-300">
                 <Emo n="star" size={16} /> {fmt(s.xp)}
               </StatPill>
-              <StatPill to="/shop" label="Coin balansi va do‘kon" className="bg-sun/30 text-amber-600">
+              <StatPill to="/shop" label="Coin balansi va do‘kon" className="bg-sun/30 text-amber-600 dark:bg-sun/15 dark:text-[#ffd27d]">
                 <span className="coin-spin inline-flex"><Emo n="coin" size={16} /></span> {fmt(s.coins.balance)}
               </StatPill>
             </div>

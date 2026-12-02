@@ -547,7 +547,7 @@ export function ListeningStage({ stage, onDone }: StageProps) {
             <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">Ovoz qo‘llab-quvvatlanmaydi — transkriptni o‘qib chiqing va savollarga o‘ting.</p>
           )}
 
-          <button type="button" className="mt-3 w-full text-left text-[12px] font-bold text-accent dark:text-[#7ee2a8]" onClick={() => setShowText((v) => !v)}>
+          <button type="button" className="mt-3 w-full text-left text-[12px] font-bold text-accent dark:text-[var(--c-leaf-soft)]" onClick={() => setShowText((v) => !v)}>
             {showText ? '▾ Transkriptni yashirish' : '▸ Transkriptni ko‘rsatish'}
           </button>
           {showText && (
