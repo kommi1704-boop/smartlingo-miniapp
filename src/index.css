@@ -1578,3 +1578,17 @@ html.dark[data-bg='nebula'] body {
 .wave.is-on i { opacity: 1; animation: wave-bounce .9s ease-in-out infinite; }
 @keyframes wave-bounce { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1.15); } }
 @media (prefers-reduced-motion: reduce) { .wave.is-on i, .player-btn.is-on::after { animation: none; } }
+
+/* ---- Vocabulary flashcard ---- */
+.flash-card { position: relative; overflow: hidden; border-radius: 28px; padding: 18px; border: 1px solid color-mix(in srgb, var(--sk) 38%, var(--c-line)); background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--sk) 20%, transparent), transparent 60%), var(--c-surface); box-shadow: 0 22px 46px -30px var(--sk); }
+
+/* pills inside navy reward cards: brighter text so they stay readable in both themes */
+.reward-card [class*="text-amber"] { color: #fde68a !important; }
+.reward-card [class*="text-emerald"] { color: #6ee7b7 !important; }
+
+/* ---- Dashboard mission cards ---- */
+.mission-card { position: relative; display: flex; align-items: center; gap: 12px; overflow: hidden; border-radius: 22px; padding: 12px; border: 1px solid var(--c-line); background: var(--c-surface); transition: transform .2s ease, box-shadow .25s ease, border-color .25s ease; }
+.mission-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(180deg, var(--sk), color-mix(in srgb, var(--sk) 40%, transparent)); }
+.mission-card.is-ready { border-color: color-mix(in srgb, var(--sk) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sk) 16%, transparent), 0 14px 30px -20px var(--sk); }
+.mission-card.is-done { opacity: .78; }
+.mission-ico { display: flex; height: 44px; width: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 15px; background: color-mix(in srgb, var(--sk) 16%, var(--c-surface)); border: 1px solid color-mix(in srgb, var(--sk) 40%, transparent); }

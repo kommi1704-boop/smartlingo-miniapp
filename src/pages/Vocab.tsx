@@ -6,7 +6,7 @@ import { useApp } from '../store/store';
 import { markForReview, markLearned, recordMatching, reviewWord, updateSettings } from '../store/actions';
 import { buildQueue, isDue } from '../lib/srs';
 import { prettyDate, today } from '../lib/dates';
-import { Button, Card, Chip, Empty, LevelBadge, PageHeader, Pill, ProgressBar, Tabs } from '../components/ui';
+import { Button, Card, Chip, Empty, LevelBadge, PageHeader, Pill, Tabs } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { SpeakButton } from '../components/SpeakButton';
 import { QuizRunner } from '../components/QuizRunner';
@@ -86,23 +86,31 @@ export function Vocab() {
     };
   }, [s.vocab, reviewList]);
 
+  const goalPct = Math.min(100, Math.round((wordsToday / goal) * 100));
   return (
-    <div>
+    <div style={{ ['--sk' as string]: '#34d399' }}>
       <PageHeader emo="cards" title="So‘zlar" subtitle={`${VOCAB.length} ta so‘z · ${stats.learned} ta o‘rganildi · ${stats.review} ta takrorlash kerak`} />
 
-      <Card className="!p-3.5">
-        <div className="flex items-center justify-between text-sm">
-          <span className="font-semibold">Bugungi maqsad</span>
-          <span className="font-bold">{Math.min(wordsToday, goal)}/{goal} so‘z</span>
+      <div className="today-card">
+        <div className="relative">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Bugungi maqsad</p>
+          <p className="sora mt-0.5 whitespace-nowrap text-3xl font-extrabold tabular-nums">{Math.min(wordsToday, goal)}<span className="text-base font-bold text-slate-300"> / {goal} so‘z</span></p>
         </div>
-        <ProgressBar value={(wordsToday / goal) * 100} className="mt-2" label="Kunlik so‘z maqsadi" />
-        <div className="mt-2.5 flex items-center gap-2 text-xs text-muted">
+        <div className="relative mt-3 grid grid-cols-3 gap-2 text-center">
+          {[['O‘rganildi', stats.learned], ['Jarayonda', stats.learning], ['Takrorlash', stats.review]].map(([l, n]) => (
+            <div key={String(l)} className="glass-tile px-2 py-1.5"><div className="text-sm font-black tabular-nums">{n}</div><div className="text-[10px] text-slate-300">{l}</div></div>
+          ))}
+        </div>
+        <div className="relative mt-3 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Kunlik so‘z maqsadi">
+          <span className="block h-full rounded-full bg-gradient-to-r from-emerald-300 to-sky-300 transition-all duration-700" style={{ width: `${goalPct}%` }} />
+        </div>
+        <div className="relative mt-3 flex items-center gap-2 text-xs text-slate-300">
           Maqsad:
           {[5, 10, 15, 20].map((g) => (
             <Chip key={g} active={goal === g} onClick={() => updateSettings({ dailyWordGoal: g })}>{g}</Chip>
           ))}
         </div>
-      </Card>
+      </div>
 
       <div className="mt-4">
         <Tabs<Tab>
@@ -213,17 +221,17 @@ function Cards({
     return (
       <div>
         {header}
-        <Card className="text-center">
-          <div className="text-5xl">{queue.length ? '🎉' : '🌤️'}</div>
-          <p className="mt-2 text-lg font-bold">{queue.length ? 'Navbat tugadi — barakalla!' : 'Bu yerda hozircha so‘z yo‘q'}</p>
-          <p className="mt-1 text-sm text-muted">
+        <div className={queue.length ? 'reward-card' : 'rounded-3xl border border-line bg-surface p-6 text-center'}>
+          {queue.length > 0 && <div className="relative flex justify-center gap-1.5">{[0, 1, 2].map((n) => <span key={n} className="reward-star" style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}</div>}
+          <p className="relative mt-2 text-lg font-bold">{queue.length ? 'Navbat tugadi, barakalla!' : 'Bu yerda hozircha so‘z yo‘q'}</p>
+          <p className={`relative mt-1 text-sm ${queue.length ? 'text-slate-300' : 'text-muted'}`}>
             {queue.length ? 'Endi test yoki juftlash o‘yini bilan bilimingizni sinab ko‘ring.' : deck === 'review' ? 'Takrorlash kerak bo‘lgan so‘z yo‘q.' : 'Boshqa navbat yoki filtrni tanlang.'}
           </p>
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="relative mt-4 flex justify-center gap-2">
             {queue.length > 0 && <Button variant="secondary" icon="refresh" onClick={() => startDeck(deck)}>Qayta boshlash</Button>}
             <Button onClick={() => startDeck('all')}>Barcha so‘zlar</Button>
           </div>
-        </Card>
+        </div>
       </div>
     );
   }
@@ -237,11 +245,12 @@ function Cards({
   return (
     <div>
       {header}
-      <div className="mb-2 flex items-center justify-between text-sm text-muted">
-        <span>{pos + 1} / {queue.length}</span>
+      <div className="mb-2 flex items-center justify-between gap-3 text-sm text-muted">
+        <span className="shrink-0 font-bold tabular-nums">{pos + 1} / {queue.length}</span>
+        <div className="sk-bar flex-1" role="progressbar" aria-valuenow={pos + 1} aria-valuemin={1} aria-valuemax={queue.length} aria-label="Navbat"><span style={{ width: `${((pos + 1) / queue.length) * 100}%` }} /></div>
         {prog && <Pill tone={STATUS_TONE[prog.status]}>{STATUS_LABEL[prog.status]}</Pill>}
       </div>
-      <Card key={w.id} className="pop-in min-h-[17rem] text-center">
+      <div key={w.id} className="flash-card pop-in min-h-[17rem] text-center">
         <div className="flex items-center justify-between">
           <LevelBadge level={w.level} />
           <span className="text-xs text-muted">{w.topic}</span>
@@ -254,7 +263,7 @@ function Cards({
 
         {revealed ? (
           <div className="slide-up mt-5">
-            <p className="text-2xl font-bold text-sky-600 dark:text-sky-300">{w.uz}</p>
+            <p className="lp-grad sora text-3xl font-extrabold">{w.uz}</p>
             <div className="mt-3 rounded-2xl bg-surface2 p-3 text-left text-sm">
               <div className="flex items-start gap-2">
                 <p className="flex-1 font-medium">{w.exEn}</p>
@@ -269,7 +278,7 @@ function Cards({
             <Button variant="secondary" icon="eye" onClick={() => setRevealed(true)}>Tarjimani ko‘rsatish</Button>
           </div>
         )}
-      </Card>
+      </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Button variant="secondary" className="!border-rose-300 !text-rose-600 dark:!text-rose-300" onClick={() => { haptic('warning'); act(() => reviewWord(w.id, false)); }}>
@@ -280,10 +289,10 @@ function Cards({
         </Button>
       </div>
       <div className="mt-2.5 grid grid-cols-2 gap-3">
-        <Button variant="ghost" size="sm" onClick={() => act(() => markForReview(w.id))}>🔖 Takrorlashga</Button>
-        <Button variant="ghost" size="sm" onClick={() => act(() => markLearned(w.id))}>✅ O‘rganildi</Button>
+        <Button variant="ghost" size="sm" onClick={() => act(() => markForReview(w.id))}><Icon name="refresh" className="h-4 w-4" /> Takrorlashga</Button>
+        <Button variant="ghost" size="sm" onClick={() => act(() => markLearned(w.id))}><Icon name="check" className="h-4 w-4" /> O‘rganildi</Button>
       </div>
-      <p className="mt-3 text-center text-xs text-muted">⭐ XP endi Test va Juftlash bo‘limlarida isbotlangan javoblar uchun beriladi. “O‘rganildi” uchun testda 2 marta to‘g‘ri javob kerak.</p>
+      <p className="mt-3 text-center text-xs text-muted">XP endi Test va Juftlash bo‘limlarida isbotlangan javoblar uchun beriladi. “O‘rganildi” uchun testda 2 marta to‘g‘ri javob kerak.</p>
     </div>
   );
 }

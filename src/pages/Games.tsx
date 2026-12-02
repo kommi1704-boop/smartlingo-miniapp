@@ -7,7 +7,7 @@ import { Emo } from '../components/Emo';
 import { ttsAvailable } from '../lib/tts';
 import { today } from '../lib/dates';
 import { streakOf } from '../lib/gamification';
-import { Button, Card, Empty, Notice, PageHeader, Pill, Section } from '../components/ui';
+import { Button, Empty, Notice, PageHeader, Pill, Section } from '../components/ui';
 import { Mascot } from '../components/Mascot';
 import { GameEnd, Stars, type GameProps } from '../components/games/common';
 import { MemoryGame } from '../components/games/MemoryGame';
@@ -24,6 +24,8 @@ const COMPONENTS: Record<string, ComponentType<GameProps>> = {
   blitz: BlitzGame,
   listen: ListenGame,
 };
+
+const ACCENT: Record<string, string> = { memory: '#8b5cf6', runner: '#3b82f6', scramble: '#e0b72e', blitz: '#fb923c', listen: '#34d399' };
 
 export function GamesHub() {
   const s = useApp();
@@ -42,8 +44,8 @@ export function GamesHub() {
       <A
         to="/games/daily"
         className={cx(
-          'relative mb-4 block overflow-hidden rounded-[1.75rem] bg-gradient-to-br p-5 text-white shadow-lg transition active:scale-[0.99]',
-          dailyDone ? 'from-emerald-500 to-teal-600 shadow-emerald-500/25' : 'from-accent to-[#4f46e5] shadow-accent/30',
+          'relative mb-4 block overflow-hidden rounded-[1.75rem] p-5 text-white transition active:scale-[0.99]',
+          dailyDone ? 'bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-500/25' : 'today-card !rounded-[1.75rem] !p-5',
         )}
       >
         <div className="flex items-center gap-3">
@@ -51,7 +53,7 @@ export function GamesHub() {
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide opacity-90"><Emo n="cal" size={15} /> Kunlik challenge</div>
             <div className="flex items-center gap-2 text-xl font-extrabold leading-tight"><Emo n={dailyInfo.emo} size={24} /> {dailyInfo.title}</div>
-            <div className="text-sm opacity-90">{dailyDone ? 'Bajarildi! Ertaga yangi o‘yin bo‘ladi 🎉' : `Bugungi so‘zlar bilan o‘ynang: +${DAILY_BONUS_XP} XP bonus`}</div>
+            <div className="text-sm opacity-90">{dailyDone ? 'Bajarildi! Ertaga yangi o‘yin bo‘ladi' : `Bugungi so‘zlar bilan o‘ynang: +${DAILY_BONUS_XP} XP bonus`}</div>
           </div>
         </div>
       </A>
@@ -69,7 +71,7 @@ export function GamesHub() {
             const noAudio = g.needsAudio && !ttsAvailable();
             return (
               <A key={g.id} to={`/games/${g.id}`} className={cx('block', noAudio && 'pointer-events-none opacity-50')}>
-                <Card className="h-full transition hover:border-sky-300">
+                <div className="sk-card !min-h-0 h-full" style={{ ['--sk' as string]: ACCENT[g.id] ?? '#3b82f6' }}>
                   <div className="flex items-start gap-3">
                     <div className={cx('flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-sm', g.color)}><Emo n={g.emo} size={34} /></div>
                     <div className="min-w-0 flex-1">
@@ -85,14 +87,19 @@ export function GamesHub() {
                       {noAudio && <p className="mt-1 text-xs text-rose-600">Bu telefonda ovoz yo‘q</p>}
                     </div>
                   </div>
-                </Card>
+                </div>
               </A>
             );
           })}
         </div>
       </Section>
 
-      <div className="mt-4">
+      <div className="mt-4 rounded-2xl border border-line bg-surface px-4 py-3" style={{ ['--sk' as string]: '#34d399' }}>
+        <div className="flex items-baseline justify-between text-sm"><span className="font-bold">Bugungi o‘yin XP</span><span className="text-xs font-extrabold text-muted tabular-nums">{usedXp}/{GAME_XP_CAP}</span></div>
+        <div className="sk-bar mt-2" role="progressbar" aria-valuenow={usedXp} aria-valuemin={0} aria-valuemax={GAME_XP_CAP} aria-label="Bugungi o‘yin XP"><span style={{ width: `${Math.min(100, (usedXp / GAME_XP_CAP) * 100)}%` }} /></div>
+      </div>
+
+      <div className="mt-3">
         <Notice>
           O‘yinlardan kuniga {GAME_XP_CAP} XP gacha olinadi (bugun: {usedXp}). Shunda o‘yin darslarni almashtirmaydi, balki to‘ldiradi. Xato qilgan so‘zlaringizni takrorlashga qo‘shishingiz mumkin. O‘yinlarda Coin ham yig‘iladi (kuniga 30 tagacha 🪙) — Do‘konda sarflang!
         </Notice>
@@ -151,8 +158,8 @@ export function GamePage({ id }: { id: string }) {
 
 function Intro({ info, best, score, daily, noAudio, onStart }: { info: GameInfo; best: number; score?: number; daily: boolean; noAudio: boolean; onStart: () => void }) {
   return (
-    <Card className="text-center">
-      <div className={cx('mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br shadow', info.color)}><Emo n={info.emo} size={44} /></div>
+    <div className="flash-card text-center" style={{ ['--sk' as string]: ACCENT[info.id] ?? '#3b82f6' }}>
+      <div className={cx('relative mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-gradient-to-br shadow', info.color)}><Emo n={info.emo} size={44} /></div>
       <h2 className="mt-3 text-xl font-extrabold">Qanday o‘ynaladi?</h2>
       <ol className="mx-auto mt-3 max-w-md space-y-2 text-left text-sm">
         {info.how.map((h, i) => (
@@ -168,7 +175,7 @@ function Intro({ info, best, score, daily, noAudio, onStart }: { info: GameInfo;
       </div>
       {daily && <p className="mt-2 text-xs text-muted">Kunlik challenge so‘zlari bugun hamma uchun bir xil. Kamida 1 yulduz oling!</p>}
       {noAudio && <p className="mt-2 text-sm text-rose-600">Bu qurilmada ovoz sintezi yo‘q, shuning uchun bu o‘yin ishlamaydi.</p>}
-      <Button size="lg" className="mt-5" disabled={noAudio} onClick={onStart}>Boshlash ▶</Button>
-    </Card>
+      <Button size="lg" icon="play" className="mt-5" disabled={noAudio} onClick={onStart}>Boshlash</Button>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ import { checkText, improvementTips, type CheckResult, type Issue } from '../lib
 import { aiErrorHint, aiLeftToday, aiPost, aiUsedToday, aiWritingXpAvailable, markAiWritingXp } from '../lib/aiUsage';
 import { ContentList, type ListItem } from '../components/ContentList';
 import { Highlightable } from '../components/Highlightable';
+import { LessonSteps } from '../components/LessonKit';
 import { Button, Card, Empty, LevelBadge, Notice, PageHeader, Pill, ProgressBar, ProgressRing, Section } from '../components/ui';
 import { prettyDateTime } from '../lib/dates';
 import { toast } from '../store/ui';
@@ -144,20 +145,21 @@ export function WritingPage({ id }: { id: string }) {
     }));
     const n = addMistakes(items);
     setAiAdded(true);
-    toast(n > 0 ? `${n} ta xato daftarga qo‘shildi ✍️` : 'Bu xatolar allaqachon daftarda bor', 'success');
+    toast(n > 0 ? `${n} ta xato daftarga qo‘shildi ` : 'Bu xatolar allaqachon daftarda bor', 'success');
   }
 
   return (
-    <div>
+    <div style={{ ['--sk' as string]: '#fb923c' }}>
       <PageHeader back="/writing" emo="pen" title={prompt.title} subtitle={`Kamida ${prompt.minWords} ta so‘z`} right={<LevelBadge level={prompt.level} />} />
-      <Card>
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">Topshiriq</p>
-        <p className="mt-1 text-lg font-bold leading-snug">{prompt.promptEn}</p>
-        <p className="mt-2 text-sm text-muted">💡 {prompt.hintUz}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+      <LessonSteps steps={['Yozing', 'Tekshiring', 'Topshiring']} current={result || ai ? 1 : 0} done={saved !== null} accent="#fb923c" />
+      <div className="today-card">
+        <p className="relative text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Topshiriq</p>
+        <p className="relative mt-1 text-lg font-bold leading-snug">{prompt.promptEn}</p>
+        <p className="relative mt-2 text-sm text-slate-300">Maslahat: {prompt.hintUz}</p>
+        <div className="relative mt-3 flex flex-wrap gap-1.5">
           {prompt.keywords.map((k) => <Pill key={k} tone="indigo">{k}</Pill>)}
         </div>
-      </Card>
+      </div>
 
       <div className="mt-4">
         <label htmlFor="essay" className="mb-1.5 block text-sm font-semibold">Javobingiz (inglizcha)</label>
@@ -168,7 +170,7 @@ export function WritingPage({ id }: { id: string }) {
           rows={9}
           spellCheck={false}
           placeholder="Shu yerga yozing…"
-          className="w-full resize-y rounded-2xl border-2 border-line bg-surface p-3.5 text-base leading-relaxed outline-none focus:border-sky-500"
+          className="w-full resize-y rounded-2xl border-2 border-line bg-surface p-3.5 text-base leading-relaxed outline-none focus:border-[color:var(--sk)]"
         />
         <div className="mt-1.5 flex items-center gap-3">
           <ProgressBar value={(words / prompt.minWords) * 100} className="flex-1" label="So‘zlar soni" color={words >= prompt.minWords ? 'bg-emerald-500' : undefined} />
@@ -182,7 +184,7 @@ export function WritingPage({ id }: { id: string }) {
       </div>
       <div className="mt-2">
         <Button variant="secondary" icon="sparkles" full disabled={!aiReady} onClick={runAi}>
-          {aiBusy ? 'AI tekshirayapti…' : aiLeft > 0 ? '✨ AI tekshirsin' : `Bugungi AI limit tugadi (${aiUsedToday('writing-check')}/5)`}
+          {aiBusy ? 'AI tekshirayapti…' : aiLeft > 0 ? 'AI tekshirsin' : `Bugungi AI limit tugadi (${aiUsedToday('writing-check')}/5)`}
         </Button>
         <p className="mt-1.5 text-center text-xs text-muted">
           Matningiz faqat tekshirish uchun yuboriladi va saqlanmaydi · Bugun: {Math.min(aiUsedToday('writing-check'), 5)}/5 AI tekshiruv
@@ -191,15 +193,18 @@ export function WritingPage({ id }: { id: string }) {
       {words < 10 && <p className="mt-2 text-center text-xs text-muted">Topshirish uchun kamida 10 ta so‘z yozing.</p>}
 
       {saved !== null && (
-        <Card className="pop-in mt-4 text-center">
-          <div className="text-4xl">🎉</div>
-          <p className="mt-1 font-bold">Topshirildi! +{saved} XP</p>
-          <p className="text-sm text-muted">Quyida fikr-mulohaza va namunaviy javobni ko‘ring.</p>
-        </Card>
+        <div className="reward-card pop-in mt-4">
+          <div className="relative flex justify-center gap-1.5">
+            {[0, 1, 2].map((n) => <span key={n} className={cx('reward-star', n >= (words >= prompt.minWords ? ((result?.issues.length ?? 0) <= 2 ? 3 : 2) : 1) && 'off')} style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}
+          </div>
+          <p className="relative mt-2 text-lg font-bold">Topshirildi!</p>
+          <div className="relative mt-2"><span className="xp-chip">+{saved} XP</span></div>
+          <p className="relative mt-2 text-sm text-slate-300">Quyida fikr-mulohaza va namunaviy javobni ko‘ring.</p>
+        </div>
       )}
 
       {ai && (
-        <Section title="🤖 AI ustoz tekshiruvi">
+        <Section title="AI ustoz tekshiruvi">
           <Card className="slide-up">
             <div className="flex items-center gap-4">
               <ProgressRing value={ai.score} size={96} stroke={10}>
@@ -210,12 +215,12 @@ export function WritingPage({ id }: { id: string }) {
               </ProgressRing>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold leading-snug">{ai.summary_uz}</p>
-                {ai.praise_uz && <p className="mt-1.5 rounded-xl bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">👏 {ai.praise_uz}</p>}
+                {ai.praise_uz && <p className="mt-1.5 rounded-xl bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">{ai.praise_uz}</p>}
               </div>
             </div>
 
             {ai.mistakes.length === 0 ? (
-              <p className="mt-3 rounded-2xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">AI jiddiy xato topmadi — zo‘r! 🎉</p>
+              <p className="mt-3 rounded-2xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">AI jiddiy xato topmadi — zo‘r!</p>
             ) : (
               <>
                 <p className="mt-4 text-sm font-bold">AI topgan xatolar ({ai.mistakes.length})</p>
@@ -241,7 +246,7 @@ export function WritingPage({ id }: { id: string }) {
             <p className="mt-4 text-sm font-bold">Tuzatilgan matn (AI)</p>
             <p className="mt-1 whitespace-pre-line rounded-2xl bg-surface2 p-3 text-sm leading-relaxed">{ai.corrected_text}</p>
             {ai.next_tip_uz && (
-              <p className="mt-3 rounded-2xl bg-sky-50 px-3 py-2.5 text-sm font-semibold text-sky-900 dark:bg-sky-500/10 dark:text-sky-200">💡 Keyingi safar: {ai.next_tip_uz}</p>
+              <p className="mt-3 rounded-2xl bg-sky-50 px-3 py-2.5 text-sm font-semibold text-sky-900 dark:bg-sky-500/10 dark:text-sky-200">Keyingi safar: {ai.next_tip_uz}</p>
             )}
             <p className="mt-2 text-[11px] text-muted">AI ham xato qilishi mumkin — savollaringiz bo‘lsa Lingo’dan so‘rang.</p>
           </Card>
@@ -249,7 +254,7 @@ export function WritingPage({ id }: { id: string }) {
       )}
 
       {result && tips && (
-        <Section title="📋 Fikr-mulohaza">
+        <Section title="Fikr-mulohaza">
           <Card>
             <div className="grid grid-cols-3 gap-2 text-center">
               {[
@@ -265,7 +270,7 @@ export function WritingPage({ id }: { id: string }) {
             </div>
 
             {result.issues.length === 0 ? (
-              <p className="mt-3 rounded-2xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">Oddiy qoidalar bo‘yicha xato topilmadi 👏 (bu tekshiruv hamma xatoni topa olmaydi).</p>
+              <p className="mt-3 rounded-2xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200">Oddiy qoidalar bo‘yicha xato topilmadi (bu tekshiruv hamma xatoni topa olmaydi).</p>
             ) : (
               <>
                 <p className="mt-4 text-sm font-bold">Topilgan masalalar</p>
@@ -296,7 +301,7 @@ export function WritingPage({ id }: { id: string }) {
         </Section>
       )}
 
-      <Section title="📝 Namunaviy javob">
+      <Section title="Namunaviy javob">
         {showSample ? (
           <Card className="slide-up"><Highlightable storeKey={`writing:${prompt.id}`} paragraphs={prompt.sample.split(/\n+/)} className="space-y-2 leading-relaxed" showHint={false} /></Card>
         ) : (
@@ -305,7 +310,7 @@ export function WritingPage({ id }: { id: string }) {
       </Section>
 
       {past.length > 0 && (
-        <Section title="🕑 Oldingi urinishlar">
+        <Section title="Oldingi urinishlar">
           <ul className="space-y-2">
             {past.map((w) => (
               <li key={w.id} className="rounded-2xl border border-line bg-surface p-3 text-sm">

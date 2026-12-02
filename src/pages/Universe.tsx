@@ -51,17 +51,17 @@ function MissionRow({ m }: { m: MissionView }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-sm font-bold">{m.quest.title}</p>
-          <span className="shrink-0 text-xs font-bold text-gold">+{m.quest.coins} 🪙</span>
+          <span className="shrink-0 text-xs font-bold text-gold">+{m.quest.coins} coin</span>
         </div>
         <div className="mt-1 flex items-center gap-2">
           <ProgressBar value={m.pct} className="flex-1" />
           <span className={cx('shrink-0 text-[11px] font-semibold', m.claimed ? 'text-emerald-500 dark:text-emerald-400' : 'text-muted')}>
-            {m.claimed ? 'olingan ✓' : `${m.done}/${m.quest.target}`}
+            {m.claimed ? 'olingan' : `${m.done}/${m.quest.target}`}
           </span>
         </div>
       </div>
       <Button size="sm" variant={m.claimable ? 'primary' : 'ghost'} disabled={!m.claimable} onClick={() => m.claimable && claimQuest(m.quest.id)}>
-        {m.claimed ? '✓' : 'Olish'}
+        {m.claimed ? <Icon name="check" className="h-4 w-4" /> : 'Olish'}
       </Button>
     </div>
   );
@@ -90,30 +90,26 @@ export default function Universe() {
   return (
     <div className="pb-2">
       {/* ---------- Top HUD (compact single row — XP/Coin live in the sticky header on phones) ---------- */}
-      <div className="flex items-center gap-2">
-        <button onClick={() => goBack('/')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface text-ink transition hover:bg-surface2 md:hidden" aria-label="Orqaga">
-          <Icon name="left" className="h-5 w-5" />
-        </button>
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate bg-gradient-to-r from-sky-700 via-violet-700 to-cyan-700 bg-clip-text text-lg font-extrabold text-transparent dark:from-sky-400 dark:via-violet-300 dark:to-cyan-300 md:text-2xl">
-            🪐 Learning Universe
-          </h1>
-          <p className="hidden truncate text-[11px] text-muted sm:block">Har bir dars — yangi sarguzasgt</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <span className="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-bold text-accent dark:text-[#7ee2a8]" title="Tajriba darajasi">
-            Lv {xp.level}
-          </span>
-          <span className="hidden rounded-full bg-accent/15 px-2.5 py-1 text-xs font-bold text-accent dark:text-[#7ee2a8] sm:inline" title="Umumiy XP">
-            ⭐ {fmt(s.xp)}
-          </span>
-          <button
-            onClick={() => navigate('/shop')}
-            className="hidden rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-[#231a05] shadow-sm shadow-gold/30 sm:block"
-            title="Do‘konga o‘tish"
-          >
-            🪙 {fmt(s.coins.balance)}
+      <div className="today-card !p-3.5">
+        <div className="relative flex items-center gap-3">
+          <button onClick={() => goBack('/')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 md:hidden" aria-label="Orqaga">
+            <Icon name="left" className="h-5 w-5" />
           </button>
+          <div className="min-w-0 flex-1">
+            <h1 className="sora truncate text-lg font-extrabold md:text-2xl">Learning Universe</h1>
+            <p className="truncate text-[11px] text-slate-300">Har bir dars: yangi sarguzasht</p>
+          </div>
+          <span className="glass-tile shrink-0 px-2.5 py-1 text-xs font-black text-emerald-300" title="Tajriba darajasi">Lv {xp.level}</span>
+          <button onClick={() => navigate('/shop')} className="glass-tile hidden shrink-0 items-center gap-1.5 px-2.5 py-1 text-xs font-black text-amber-200 sm:flex" title="Do‘konga o‘tish">
+            {fmt(s.coins.balance)} coin
+          </button>
+        </div>
+        <div className="relative mt-3 flex items-center gap-3 text-[11px] text-slate-300">
+          <span className="shrink-0 font-bold tabular-nums">{fmt(s.xp)} XP</span>
+          <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={xp.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Keyingi darajagacha">
+            <span className="block h-full rounded-full bg-gradient-to-r from-emerald-300 to-sky-300 transition-all duration-700" style={{ width: `${xp.pct}%` }} />
+          </span>
+          <span className="shrink-0 tabular-nums">{xp.into}/{xp.need}</span>
         </div>
       </div>
 
@@ -125,7 +121,7 @@ export default function Universe() {
               fallback={
                 <div className="flex h-full items-center justify-center">
                   <div className="animate-pulse text-center">
-                    <div className="text-4xl">🪐</div>
+                    <div className="lp-planet lp-float mx-auto h-14 w-14 rounded-full" />
                     <p className="mt-2 text-sm font-semibold text-sky-200">Koinot yuklanmoqda…</p>
                   </div>
                 </div>
@@ -145,7 +141,7 @@ export default function Universe() {
                   onClick={() => setSelected(st.world.id)}
                   className={cx(
                     'flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition active:scale-[0.98]',
-                    selected === st.world.id ? 'border-cyan-300/70 bg-slate-900/90' : 'border-white/10 bg-slate-900/60',
+                    selected === st.world.id ? 'border-cyan-300/70 bg-slate-900/90' : recommended === st.world.id ? 'border-emerald-300/60 bg-slate-900/70' : 'border-white/10 bg-slate-900/60',
                   )}
                   aria-label={st.world.name}
                 >
@@ -153,13 +149,13 @@ export default function Universe() {
                     {st.world.emoji}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-extrabold text-white">{st.world.name}</span>
+                    <span className="block truncate text-sm font-extrabold text-white">{st.world.name}{recommended === st.world.id && <span className="ml-2 rounded-full bg-emerald-400/20 px-1.5 py-0.5 align-middle text-[9px] font-bold text-emerald-200">TAVSIYA</span>}</span>
                     <span className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                       <span className="block h-full rounded-full transition-all" style={{ width: `${st.progress}%`, background: st.world.color }} />
                     </span>
                   </span>
                   <span className={cx('shrink-0 text-[11px] font-bold', st.unlocked ? 'text-cyan-300' : 'text-slate-400')}>
-                    {st.unlocked ? `${st.progress}%` : `🔒 ${st.world.unlockLevel}-daraja`}
+                    {st.unlocked ? `${st.progress}%` : `${st.world.unlockLevel}-daraja kerak`}
                   </span>
                 </button>
               ))}
@@ -182,7 +178,7 @@ export default function Universe() {
                     <span className="min-w-0">
                       <span className="block truncate text-xs font-extrabold text-white">{st.world.name}</span>
                       <span className={cx('block text-[10px] font-bold', st.unlocked ? 'text-cyan-300' : 'text-slate-400')}>
-                        {st.unlocked ? `${st.progress}%` : `🔒 ${st.world.unlockLevel}-daraja`}
+                        {st.unlocked ? `${st.progress}%` : `${st.world.unlockLevel}-daraja kerak`}
                       </span>
                     </span>
                   </div>
@@ -214,14 +210,14 @@ export default function Universe() {
                 <p className="truncate text-xs text-slate-300">{sel.world.en} · {sel.world.tagline}</p>
               </div>
               {recommended === sel.world.id && (
-                <span className="shrink-0 rounded-full bg-cyan-400/20 px-2 py-0.5 text-[10px] font-bold text-cyan-200">📍 tavsiya</span>
+                <span className="shrink-0 rounded-full bg-cyan-400/20 px-2 py-0.5 text-[10px] font-bold text-cyan-200">Tavsiya</span>
               )}
             </div>
 
             {sel.unlocked ? (
               <>
                 <div className="mt-3 flex items-center gap-3">
-                  <ProgressBar value={sel.progress} className="flex-1" />
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={sel.progress} aria-valuemin={0} aria-valuemax={100}><span className="block h-full rounded-full bg-gradient-to-r from-emerald-300 to-sky-300 transition-all duration-700" style={{ width: `${sel.progress}%` }} /></span>
                   <span className="shrink-0 text-xs font-bold text-cyan-200">
                     {sel.done}/{sel.total} · {sel.progress}%
                   </span>
@@ -244,10 +240,10 @@ export default function Universe() {
               </>
             ) : (
               <div className="mt-3 rounded-2xl border border-white/10 bg-white/5 p-3">
-                <p className="text-sm font-semibold text-slate-200">🔒 Bu dunyo hali yopiq</p>
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-200"><Icon name="lock" className="h-4 w-4" /> Bu dunyo hali yopiq</p>
                 <p className="mt-1 text-xs text-slate-300">{unlockHint(sel.world.id, xp.level)}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <ProgressBar value={Math.min(100, Math.round((xp.level / sel.world.unlockLevel) * 100))} className="flex-1" />
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={Math.min(100, Math.round((xp.level / sel.world.unlockLevel) * 100))} aria-valuemin={0} aria-valuemax={100}><span className="block h-full rounded-full bg-gradient-to-r from-emerald-300 to-sky-300 transition-all duration-700" style={{ width: `${Math.min(100, Math.round((xp.level / sel.world.unlockLevel) * 100))}%` }} /></span>
                   <span className="shrink-0 text-[11px] font-bold text-slate-300">
                     Lv {xp.level}/{sel.world.unlockLevel}
                   </span>
@@ -259,7 +255,7 @@ export default function Universe() {
       </div>
 
       {/* ---------- Daily missions ---------- */}
-      <Section title="🎯 Kunlik missiyalar">
+      <Section title="Kunlik missiyalar">
         <Card>
           {missions.map((m) => (
             <MissionRow key={m.quest.id} m={m} />
@@ -269,7 +265,7 @@ export default function Universe() {
       </Section>
 
       {/* ---------- Universe progress ---------- */}
-      <Section title="🌌 Koinot progressi">
+      <Section title="Koinot progressi">
         <Card>
           <div className="flex items-center gap-4">
             <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
@@ -300,7 +296,7 @@ export default function Universe() {
                       selected === st.world.id ? 'border-cyan-300/60 bg-cyan-400/10' : 'border-line bg-surface2 hover:border-sky-300/40',
                     )}
                   >
-                    {st.world.emoji} {st.unlocked ? `${st.progress}%` : '🔒'}
+                    {st.world.emoji} {st.unlocked ? `${st.progress}%` : <Icon name="lock" className="inline h-3 w-3" />}
                   </button>
                 ))}
               </div>
@@ -310,10 +306,10 @@ export default function Universe() {
       </Section>
 
       {/* ---------- Recent activity ---------- */}
-      <Section title="🕒 Yaqinda bajarilgan">
+      <Section title="Yaqinda bajarilgan">
         <Card>
           {recent.length === 0 ? (
-            <p className="py-2 text-sm text-muted">Hali mashq bajarilmagan — birinchi dunyonga kirib, boshlang! 🚀</p>
+            <p className="py-2 text-sm text-muted">Hali mashq bajarilmagan — birinchi dunyonga kirib, boshlang!</p>
           ) : (
             recent.map((q) => (
               <div key={q.id} className="flex items-center justify-between gap-3 border-b border-line py-2 last:border-0">

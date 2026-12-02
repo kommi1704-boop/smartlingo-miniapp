@@ -3,6 +3,7 @@ import { GRAMMAR } from '../data/grammar';
 import { useApp } from '../store/store';
 import { navigate } from '../lib/router';
 import { ContentList, type ListItem } from '../components/ContentList';
+import { LessonSteps } from '../components/LessonKit';
 import { QuizRunner } from '../components/QuizRunner';
 import { Button, Card, Empty, LevelBadge, PageHeader, Pill, Section } from '../components/ui';
 import { SpeakButton } from '../components/SpeakButton';
@@ -42,26 +43,28 @@ export function GrammarLessonPage({ id }: { id: string }) {
   const nextLesson = GRAMMAR[idx + 1];
 
   return (
-    <div>
+    <div style={{ ['--sk' as string]: '#3b82f6' }}>
       <PageHeader back="/grammar" emoji={lesson.emoji} title={lesson.title} subtitle={lesson.titleUz} right={<LevelBadge level={lesson.level} />} />
+      <LessonSteps steps={['Tushuning', 'Test', 'Natija']} current={quiz ? 1 : 0} accent="#3b82f6" />
 
       {!quiz && (
         <>
-          <Card className="bg-gradient-to-br from-sky-50 to-violet-50 dark:from-sky-500/10 dark:to-violet-500/10">
-            <p className="font-semibold">{lesson.summaryUz}</p>
-            {r && <Pill tone={r.completed ? 'green' : 'amber'} className="mt-2">Eng yaxshi natija: {r.bestScore}/{r.total} · {r.attempts} urinish</Pill>}
-          </Card>
+          <div className="today-card">
+            <p className="relative text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">Asosiy qoida</p>
+            <p className="relative mt-1 text-[15px] font-semibold leading-snug">{lesson.summaryUz}</p>
+            {r && <Pill tone={r.completed ? 'green' : 'amber'} className="relative mt-3">Eng yaxshi natija: {r.bestScore}/{r.total} · {r.attempts} urinish</Pill>}
+          </div>
 
-          <Section title="📘 Tushuntirish">
+          <Section title="Tushuntirish">
             <Card>
               <Highlightable storeKey={`grammar:${lesson.id}`} paragraphs={lesson.explanationUz} className="space-y-3 text-[15px] leading-relaxed" />
             </Card>
           </Section>
 
-          <Section title="✍️ Misollar">
+          <Section title="Misollar">
             <ul className="space-y-2">
               {lesson.examples.map((e, i) => (
-                <li key={i} className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-3.5">
+                <li key={i} className="flex items-start gap-3 rounded-2xl border border-line border-l-4 border-l-[color:var(--sk)] bg-surface p-3.5">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{e.en}</p>
                     <p className="text-sm text-muted">{e.uz}</p>
@@ -72,13 +75,13 @@ export function GrammarLessonPage({ id }: { id: string }) {
             </ul>
           </Section>
 
-          <Section title="⚠️ Keng tarqalgan xatolar">
+          <Section title="Keng tarqalgan xatolar">
             <ul className="space-y-2.5">
               {lesson.mistakes.map((m, i) => (
-                <li key={i} className="rounded-2xl border border-line bg-surface p-3.5">
-                  <p className="flex items-center gap-2 text-sm"><Icon name="x" className="h-4 w-4 shrink-0 text-rose-500" /><span className="text-rose-600 line-through decoration-rose-400 dark:text-rose-300">{m.wrong}</span></p>
-                  <p className="mt-1 flex items-center gap-2 text-sm"><Icon name="check" className="h-4 w-4 shrink-0 text-emerald-500" /><span className="font-semibold text-emerald-700 dark:text-emerald-300">{m.right}</span></p>
-                  <p className="mt-1.5 text-sm text-muted">{m.noteUz}</p>
+                <li key={i} className="overflow-hidden rounded-2xl border border-line bg-surface">
+                  <p className="flex items-center gap-2 bg-rose-500/10 px-3.5 py-2 text-sm"><Icon name="x" className="h-4 w-4 shrink-0 text-rose-500" /><span className="text-rose-600 line-through decoration-rose-400 dark:text-rose-300">{m.wrong}</span></p>
+                  <p className="flex items-center gap-2 bg-emerald-500/10 px-3.5 py-2 text-sm"><Icon name="check" className="h-4 w-4 shrink-0 text-emerald-500" /><span className="font-semibold text-emerald-700 dark:text-emerald-300">{m.right}</span></p>
+                  <p className="px-3.5 py-2.5 text-sm text-muted">{m.noteUz}</p>
                 </li>
               ))}
             </ul>

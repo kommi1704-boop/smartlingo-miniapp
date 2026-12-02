@@ -10,7 +10,7 @@ import { streakOf, xpProgress, BADGES } from '../lib/gamification';
 import { nameStyleClasses } from '../lib/shop';
 import { isOwnedActive, claimQuest } from '../store/actions';
 import { today, dayOfYear } from '../lib/dates';
-import { Button, Card, LevelBadge, ProgressBar, Section, StatTile } from '../components/ui';
+import { Button, Card, LevelBadge, Section, StatTile } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Avatar';
 import { LingoBubble, Mascot, type Mood } from '../components/Mascot';
@@ -24,7 +24,7 @@ import { APP_VERSION } from '../lib/version';
 import { cx, fmt } from '../lib/utils';
 import { LEVEL_DESC } from '../data/options';
 import { dailyGameId, gameInfo, DAILY_BONUS_XP } from '../lib/games';
-import { missionsFor, universeOverall } from '../lib/universe';
+import { missionsFor, recommendedWorld, universeOverall, worldStatuses } from '../lib/universe';
 import { VOCAB } from '../data/vocab';
 import { GRAMMAR } from '../data/grammar';
 import { READING } from '../data/reading';
@@ -58,6 +58,9 @@ export function Dashboard() {
   const next = plan.find((i) => !i.done);
   const missions = missionsFor(s);
   const overall = universeOverall(s);
+  const worlds = worldStatuses(s);
+  const recWorld = worlds.find((w) => w.world.id === recommendedWorld(s));
+  const missionsDone = missions.filter((m) => m.claimed).length;
 
   // Lingo reacts to the learner's real state
   const hour = new Date().getHours();
@@ -222,7 +225,14 @@ export function Dashboard() {
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-bold uppercase tracking-wider text-[#50d5f5]">5 ta sehrli olam</p>
               <p className="mt-0.5 text-base font-extrabold leading-snug">Koinotni zabt eting</p>
-              <p className="mt-0.5 text-xs text-slate-300">{overall}% egallandi · yangi dunyolar va XP sizni kutmoqda</p>
+              <p className="mt-0.5 text-xs text-slate-300">{overall}% egallandi{recWorld ? ` · tavsiya: ${recWorld.world.name}` : ''}</p>
+              <div className="mt-2 flex items-center gap-1.5" aria-label="Dunyolar progressi">
+                {worlds.map((w) => (
+                  <span key={w.world.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15" title={`${w.world.name}: ${w.unlocked ? `${w.progress}%` : 'yopiq'}`}>
+                    <span className="block h-full rounded-full" style={{ width: w.unlocked ? `${Math.max(w.progress, w.progress ? 8 : 0)}%` : '0%', background: w.world.color }} />
+                  </span>
+                ))}
+              </div>
               <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white">
                 Kashf qilish <Icon name="right" className="h-3.5 w-3.5" />
               </span>
@@ -233,24 +243,26 @@ export function Dashboard() {
 
       {/* ---------- E. Daily challenge ---------- */}
       <Section title="Kunlik challenge" action={<A to="/shop" className="text-sm font-semibold text-accent dark:text-[#7ee2a8]">Vazifalar →</A>}>
-        <Card className="!p-2">
-          {missions.map((m) => (
-            <div key={m.quest.id} className="flex items-center gap-3 px-2 py-2">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface2 text-base"><Glyph emoji={m.quest.emoji} size={22} /></span>
+        <div className="mb-2 flex items-center justify-between text-xs text-muted">
+          <span className="font-semibold">Bugungi missiyalar</span>
+          <span className="font-extrabold tabular-nums">{missionsDone}/{missions.length} olingan</span>
+        </div>
+        <div className="space-y-2.5">
+          {missions.map((m, i) => (
+            <div key={m.quest.id} className={cx('mission-card', m.claimable && 'is-ready', m.claimed && 'is-done')} style={{ ['--sk' as string]: ['#34d399', '#3b82f6', '#8b5cf6'][i % 3] }}>
+              <span className="mission-ico ml-1"><Glyph emoji={m.quest.emoji} size={24} /></span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="min-w-0 truncate text-sm font-bold">{m.quest.title}</p>
-                  <span className="shrink-0 text-[11px] font-bold text-gold">+{m.quest.coins} 🪙</span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <p className="min-w-0 text-sm font-bold leading-tight">{m.quest.title}</p>
+                  <span className="shrink-0 rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-extrabold text-amber-600 dark:text-amber-300">+{m.quest.coins} coin</span>
                 </div>
-                <div className="mt-1 flex items-center gap-2">
-                  <ProgressBar value={m.pct} className="h-1.5 flex-1" />
-                  <span className={cx('shrink-0 text-[11px] font-semibold', m.claimed ? 'text-emerald-500 dark:text-emerald-400' : 'text-muted')}>
-                    {m.claimed ? 'olingan ✓' : `${m.done}/${m.quest.target}`}
-                  </span>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <div className="sk-bar flex-1" role="progressbar" aria-valuenow={m.pct} aria-valuemin={0} aria-valuemax={100} aria-label={m.quest.title}><span style={{ width: `${Math.max(m.pct, m.pct ? 5 : 0)}%` }} /></div>
+                  <span className="shrink-0 text-[11px] font-bold tabular-nums text-muted">{m.claimed ? 'olingan' : `${m.done}/${m.quest.target}`}</span>
                 </div>
               </div>
               {m.claimed ? (
-                <span className="flex h-8 shrink-0 items-center rounded-xl bg-emerald-500/15 px-2.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">✓ Olingan</span>
+                <span className="flex h-8 shrink-0 items-center gap-1 rounded-xl bg-emerald-500/15 px-2.5 text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400"><Icon name="check" className="h-3.5 w-3.5" /> Olingan</span>
               ) : (
                 <Button size="sm" variant={m.claimable ? 'primary' : 'ghost'} disabled={!m.claimable} className="w-16 shrink-0" onClick={() => m.claimable && claimQuest(m.quest.id)}>
                   Olish
@@ -259,15 +271,15 @@ export function Dashboard() {
             </div>
           ))}
           {/* daily game row */}
-          <A to="/games/daily" className="mt-1 flex items-center gap-3 rounded-xl border border-line bg-surface2/60 px-3 py-2.5 transition hover:border-accent/40">
+          <A to="/games/daily" className="flex items-center gap-3 rounded-xl border border-line bg-surface2/60 px-3 py-2.5 transition hover:border-accent/40">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-base"><Glyph emoji={daily?.emoji ?? '🎮'} size={22} /></span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold">{daily?.title ?? 'Kunlik o‘yin'}</span>
-              <span className="block text-[11px] text-muted">{dailyDone ? 'Bugun bajarildi ✓' : `Hozir o‘ynang: +${DAILY_BONUS_XP} XP bonus`}</span>
+              <span className="block text-[11px] text-muted">{dailyDone ? 'Bugun bajarildi' : `Hozir o‘ynang: +${DAILY_BONUS_XP} XP bonus`}</span>
             </span>
             <Icon name="right" className="h-4 w-4 shrink-0 text-muted" />
           </A>
-        </Card>
+        </div>
       </Section>
 
       {/* ---------- F. Quick access (skills) ---------- */}
