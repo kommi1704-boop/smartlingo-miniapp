@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { navigate } from '../lib/router';
 import { WebLogin } from '../components/WebLogin';
-import { hasSession, isTelegram } from '../lib/telegram';
+import { hasSession, isTelegram, openExternal } from '../lib/telegram';
+import { BOT_USERNAME, botLoginLink, startBotLogin } from '../lib/webSession';
 import { useApp } from '../store/store';
 import { Modal } from '../components/ui';
 import { VOCAB } from '../data/vocab';
@@ -75,6 +76,8 @@ const GAME = [['XP', '12 480', 'text-sky-300'], ['Coin', '860', 'text-amber-300'
 export function Landing() {
   const s = useApp();
   const [loginOpen, setLoginOpen] = useState(false);
+  const [autoWait, setAutoWait] = useState(false);
+  const [botToken, setBotToken] = useState<string | null>(null);
   const [msgs, setMsgs] = useState(1);
   const [step, setStep] = useState(1);
   useReveal();
@@ -83,8 +86,46 @@ export function Landing() {
     const b = setInterval(() => setStep((x) => (x >= STEPS.length - 1 ? 0 : x + 1)), 1800);
     return () => (clearInterval(a), clearInterval(b));
   }, []);
-  const start = () => navigate(s.profile ? '/' : '/onboarding');
-  const canLogin = !isTelegram() && !hasSession();
+  const canLogin = !isTelegram() && !hasSession(); // plain browser, no signed session yet
+
+  // Pre-create the one-time bot-login token so the "Start Learning" click can jump
+  // straight to Telegram (a real user gesture opens the tab; popup blockers never
+  // stop a synchronously opened link). TTL is 10 min — refresh well before that.
+  useEffect(() => {
+    if (!canLogin || !BOT_USERNAME) return;
+    let stop = false;
+    const prepare = () => {
+      startBotLogin()
+        .then((t) => !stop && setBotToken(t))
+        .catch(() => {
+          /* offline / server not configured: the modal button retries on demand */
+        });
+    };
+    prepare();
+    const iv = window.setInterval(prepare, 4 * 60 * 1000);
+    return () => {
+      stop = true;
+      window.clearInterval(iv);
+    };
+  }, [canLogin]);
+
+  const start = () => {
+    if (s.profile) {
+      navigate('/');
+      return;
+    }
+    // A brand-new learner in a plain browser has no signed session: cloud sync never
+    // runs, so their results stay local-only (no database row, no rating, no leaderboard).
+    // Route them through the Telegram bot first — the bot deep-link (wl_) links this
+    // browser automatically on /start, and learning continues on any device afterwards.
+    if (canLogin) {
+      setAutoWait(true);
+      setLoginOpen(true); // keeps polling; signs the browser in the moment the bot confirms
+      if (BOT_USERNAME && botToken) openExternal(botLoginLink(botToken));
+      return;
+    }
+    navigate('/onboarding'); // inside Telegram, or a browser that is already signed in
+  };
   const explore = () => document.getElementById('explore')?.scrollIntoView({ behavior: 'smooth' });
   const btn = 'lp-btn rounded-full px-7 py-3.5 text-sm font-bold';
   return (
@@ -115,7 +156,7 @@ export function Landing() {
               <button className={`${btn} bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-900 shadow-[0_0_40px_#34d39955]`} onClick={start}>{s.profile ? 'Continue Learning' : 'Start Learning'} →</button>
               <button className={`${btn} border border-white/25 hover:bg-white/10`} onClick={explore}>Explore SmartLingo</button>
             </div>
-            <p className="mt-4 text-xs text-slate-400">Ro‘yxatdan o‘tish shart emas · bepul demo</p>
+            <p className="mt-4 text-xs text-slate-400">{canLogin ? 'Ilova Telegram orqali boshlanadi — so‘ngra istalgan qurilmada davom etasiz · bepul' : 'Ro‘yxatdan o‘tish shart emas · bepul demo'}</p>
           </div>
           <div className="h-[340px] sm:h-[460px]">
             <Safe fallback={<CssPlanet />}>
@@ -230,7 +271,16 @@ export function Landing() {
         <p className="mt-1">Your personal English-learning companion · Demo versiya · CEFR darajasi taxminiy baho.</p>
       </footer>
 
-      <Modal open={loginOpen} onClose={() => setLoginOpen(false)} title="Kirish">{loginOpen && <WebLogin compact />}</Modal>
+      <Modal
+        open={loginOpen}
+        onClose={() => {
+          setLoginOpen(false);
+          setAutoWait(false);
+        }}
+        title={autoWait ? 'Telegramda boshlash' : 'Kirish'}
+      >
+        {loginOpen && <WebLogin compact initialToken={autoWait ? botToken : null} autoWait={autoWait} />}
+      </Modal>
     </div>
   );
 }

@@ -82,6 +82,10 @@ export function App() {
   // gate: new students start at the welcome page
   useEffect(() => {
     if (!hasProfile && !PUBLIC.includes(first ?? '')) navigate('/welcome', { replace: true });
+    // A session-less browser cannot produce a database-backed profile (cloud sync needs a
+    // signed session), so onboarding routes bounce back to the landing — its Start button
+    // routes new learners through the Telegram bot first.
+    else if (!hasProfile && !hasSession() && first !== 'welcome' && PUBLIC.includes(first ?? '')) navigate('/welcome', { replace: true });
   }, [hasProfile, first]);
 
   if (!hasProfile && !PUBLIC.includes(first ?? '')) return null;

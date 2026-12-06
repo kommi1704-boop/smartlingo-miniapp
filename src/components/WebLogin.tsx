@@ -8,11 +8,14 @@ import { toast } from '../store/ui';
  * "Telegram bilan kirish" for browser / laptop / tablet. Inside Telegram this renders nothing.
  * After a successful sign-in the page reloads so every module (cloud sync, XP ledger, billing,
  * leaderboard) starts with the session — progress is restored from the same Telegram account.
+ *
+ * `initialToken` + `autoWait` let the Landing "Start Learning" button reuse the pre-created
+ * deep-link token: the click opens Telegram directly while this box starts polling immediately.
  */
-export function WebLogin({ compact = false }: { compact?: boolean }) {
+export function WebLogin({ compact = false, initialToken = null, autoWait = false }: { compact?: boolean; initialToken?: string | null; autoWait?: boolean }) {
   const [err, setErr] = useState<string | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [waiting, setWaiting] = useState(false);
+  const [token, setToken] = useState<string | null>(initialToken ?? null);
+  const [waiting, setWaiting] = useState(!!autoWait);
   const [showWidget, setShowWidget] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const sess = getWebSession();
@@ -69,8 +72,8 @@ export function WebLogin({ compact = false }: { compact?: boolean }) {
       .catch((e: unknown) => setErr(e instanceof Error && e.message === 'not_configured' ? 'Server hali sozlanmagan.' : 'Ulanib bo‘lmadi. Qayta urinib ko‘ring.'));
   };
   useEffect(() => {
-    if (active) prepare();
-  }, [active]);
+    if (active && !token) prepare();
+  }, [active, token]);
 
   // After the link was opened, poll until the bot confirms.
   useEffect(() => {
@@ -86,9 +89,7 @@ export function WebLogin({ compact = false }: { compact?: boolean }) {
           stop = true;
         } else if (st === 'expired') {
           stop = true;
-          setToken(null);
-          setErr('Havola muddati tugadi.');
-          prepare();
+          setToken(null); // the prepare effect above immediately creates a fresh one
         }
       } catch {
         /* network hiccup: keep polling */
