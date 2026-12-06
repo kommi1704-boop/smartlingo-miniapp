@@ -646,8 +646,10 @@ export default async function handler(req: Req, res: Res): Promise<void> {
       await tg(token, 'sendMessage', {
         chat_id: msg.chat.id,
         text: ok
-          ? '✅ Kirish tasdiqlandi!\n\nEndi brauzerga qayting — SmartLingo avtomatik ochiladi.'
+          ? '✅ Kirish tasdiqlandi!\n\nBrauzer avtomatik bog‘landi — natijalar barcha qurilmalarda bir xil bo‘ladi.\n\n🚀 O‘rganishni shu yerda, Telegramda boshlang 👇 (keyinchalik brauzerda ham davom etaverasiz)'
           : '⚠️ Havola eskirgan yoki yaroqsiz.\n\nBrauzerda “Telegram orqali kirish” tugmasini qayta bosing.',
+        // the learner can start the Mini App right from this confirmation message
+        ...(ok ? { reply_markup: webAppBtn(url) } : {}),
       });
       res.status(200).json({ ok: true });
       return;

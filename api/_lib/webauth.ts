@@ -39,6 +39,8 @@ export interface WebUser {
   username?: string;
   photo_url?: string;
   language_code?: string;
+  /** 'google' for accounts created through Google sign-in (no Telegram: no Stars, no bot notifications). */
+  provider?: 'google';
 }
 
 const WIDGET_MAX_AGE_SEC = 24 * 3600;
@@ -259,15 +261,83 @@ async function pollLogin(d: Db, token: string, nowMs: number = Date.now()): Prom
   }
 }
 
+// ---- Google sign-in ("Google orqali kirish") --------------------------------------------------------------
+// The browser shows Google's official button (Google Identity Services) and posts the ID token (a JWT).
+// We verify it with Google's tokeninfo endpoint (signature, expiry), check audience = our client id, and map the
+// opaque Google `sub` to a SYNTHETIC numeric user id in a range real Telegram ids never reach (>= 9e14). That id
+// then flows through the exact same signed initData session, so every endpoint works unchanged.
+// Privacy: only SHA-256(sub) is stored — no email, no Google id in clear text.
+// Google accounts have no Telegram chat, so Stars payments and bot notifications are unavailable to them.
+export const googleClientId = (): string => (process.env.GOOGLE_CLIENT_ID ?? process.env.VITE_GOOGLE_CLIENT_ID ?? '').trim();
+
+export interface GoogleIdentity {
+  sub: string;
+  given_name?: string;
+  family_name?: string;
+  picture?: string;
+}
+
+/** Pure check of a tokeninfo payload — unit-testable. */
+export function checkGoogleClaims(c: Record<string, unknown> | null, clientId: string, nowSec: number = Math.floor(Date.now() / 1000)): GoogleIdentity | null {
+  if (!c || !clientId) return null;
+  if (c.aud !== clientId) return null;
+  if (c.iss !== 'accounts.google.com' && c.iss !== 'https://accounts.google.com') return null;
+  if (!(Number(c.exp) > nowSec)) return null;
+  if (c.email_verified !== true && c.email_verified !== 'true') return null;
+  if (typeof c.sub !== 'string' || !/^\d{5,40}$/.test(c.sub)) return null;
+  const str = (v: unknown, n: number) => (typeof v === 'string' && v ? v.slice(0, n) : undefined);
+  return {
+    sub: c.sub,
+    given_name: str(c.given_name ?? c.name, 64),
+    family_name: str(c.family_name, 64),
+    picture: typeof c.picture === 'string' && /^https:\/\//.test(c.picture) ? c.picture.slice(0, 300) : undefined,
+  };
+}
+
+async function verifyGoogleToken(idToken: string, clientId: string): Promise<GoogleIdentity | null> {
+  if (!idToken || idToken.length > 4000 || idToken.split('.').length !== 3) return null;
+  try {
+    const r = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`, { signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) return null;
+    return checkGoogleClaims((await r.json()) as Record<string, unknown>, clientId);
+  } catch {
+    return null;
+  }
+}
+
+/** Finds (or creates, race-safe) the synthetic user id of a Google account. */
+async function googleUid(d: Db, sub: string): Promise<number | null> {
+  const h = crypto.createHash('sha256').update(`google:${sub}`).digest('hex');
+  const find = async (): Promise<number | null> => {
+    const r = await fetch(`${d.url}/rest/v1/google_accounts?sub_hash=eq.${h}&select=uid`, { headers: H(d.key), signal: AbortSignal.timeout(15_000) });
+    if (!r.ok) return null;
+    const rows = (await r.json()) as { uid: number | string }[];
+    return rows[0] ? Number(rows[0].uid) : null;
+  };
+  try {
+    const have = await find();
+    if (have) return have;
+    await fetch(`${d.url}/rest/v1/google_accounts`, {
+      method: 'POST',
+      headers: H(d.key, { Prefer: 'resolution=ignore-duplicates' }),
+      body: JSON.stringify({ sub_hash: h }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return await find();
+  } catch {
+    return null;
+  }
+}
+
 /**
- *  GET  /api/web-auth                              -> { enabled }
+ *  GET  /api/web-auth                              -> { enabled, google }
  *  POST /api/web-auth { action:'login', user }     -> { initData, user }   (user = Telegram Login Widget payload)
  *  POST /api/web-auth { action:'refresh', initData } -> { initData, user }
  */
 export async function webAuthHandler(req: Req, res: Res): Promise<void> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
   if (req.method === 'GET') {
-    res.status(200).json({ enabled: Boolean(botToken) });
+    res.status(200).json({ enabled: Boolean(botToken), google: Boolean(botToken && googleClientId()) });
     return;
   }
   if (req.method !== 'POST') {
@@ -319,6 +389,27 @@ export async function webAuthHandler(req: Req, res: Res): Promise<void> {
       return;
     }
     res.status(200).json({ status: pr.status });
+    return;
+  }
+  if (body.action === 'google') {
+    const clientId = googleClientId();
+    const d = db();
+    if (!clientId || !d) {
+      res.status(503).json({ error: 'not_configured' });
+      return;
+    }
+    const gi = await verifyGoogleToken(typeof (body as { credential?: unknown }).credential === 'string' ? ((body as { credential: string }).credential) : '', clientId);
+    if (!gi) {
+      res.status(401).json({ error: 'unauthorized' });
+      return;
+    }
+    const uid = await googleUid(d, gi.sub);
+    if (!uid) {
+      res.status(502).json({ error: 'storage_error' });
+      return;
+    }
+    const u: WebUser = { id: uid, first_name: gi.given_name, last_name: gi.family_name, photo_url: gi.picture, provider: 'google' };
+    res.status(200).json({ initData: signInitData(u, botToken), user: u });
     return;
   }
   if (body.action === 'login') {
