@@ -33,9 +33,17 @@ const CssPlanet = () => (
 
 function useReveal() {
   useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: 0.12 });
-    document.querySelectorAll('.lp-reveal').forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const els = document.querySelectorAll('.lp-reveal');
+    // threshold 0 (not 0.12): a tall element on a small phone screen may never reach
+    // a 12% intersection ratio, leaving the section stuck invisible forever.
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => io.observe(el));
+    // Safety net: content must NEVER stay hidden (slow phones / IO hiccups).
+    const t = window.setTimeout(() => els.forEach((el) => el.classList.add('in')), 2500);
+    return () => {
+      io.disconnect();
+      window.clearTimeout(t);
+    };
   }, []);
 }
 
@@ -146,9 +154,9 @@ export function Landing() {
         <div className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-blue-600/25 blur-[110px]" />
         <div className="pointer-events-none absolute -right-24 top-40 h-96 w-96 rounded-full bg-violet-600/25 blur-[110px]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-4 px-5 pb-20 md:grid-cols-2 md:pb-28">
-          <div className="text-center md:text-left">
+          <div className="min-w-0 text-center md:text-left">
             <p className="mx-auto mb-5 w-fit rounded-full border border-emerald-300/30 bg-emerald-300/10 px-3 py-1 text-xs font-semibold text-emerald-200 md:mx-0">AI bilan ingliz tili · 8–17 yosh</p>
-            <h1 className="sora text-4xl font-extrabold uppercase leading-[1.05] tracking-tight sm:text-6xl">
+            <h1 className="sora text-[clamp(30px,9.5vw,60px)] font-extrabold uppercase leading-[1.05] tracking-tight">
               Learn English.<br /><span className="lp-grad">Unlock your universe.</span>
             </h1>
             <p className="mx-auto mt-5 max-w-md text-base text-slate-300 md:mx-0">Darajangizni aniqlang, AI tutor bilan mashq qiling va har kuni yangi dunyo oching.</p>
@@ -158,7 +166,7 @@ export function Landing() {
             </div>
             <p className="mt-4 text-xs text-slate-400">{canLogin ? 'Ilova Telegram orqali boshlanadi — so‘ngra istalgan qurilmada davom etasiz · bepul' : 'Ro‘yxatdan o‘tish shart emas · bepul demo'}</p>
           </div>
-          <div className="h-[340px] sm:h-[460px]">
+          <div className="relative h-[340px] w-full min-w-0 sm:h-[460px]">
             <Safe fallback={<CssPlanet />}>
               <Suspense fallback={<CssPlanet />}><HeroPlanet /></Suspense>
             </Safe>
@@ -260,7 +268,7 @@ export function Landing() {
 
       {/* FINAL CTA + FOOTER */}
       <section className="px-5 pb-20">
-        <div className="lp-reveal relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-blue-700/40 via-violet-700/30 to-emerald-600/30 p-10 text-center">
+        <div className="lp-reveal relative mx-auto max-w-4xl overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-blue-700/40 via-violet-700/30 to-emerald-600/30 p-6 text-center sm:p-10">
           <h2 className="sora text-3xl font-extrabold tracking-tight sm:text-4xl">Koinotingizni bugun oching</h2>
           <p className="mt-2 text-slate-300">5 daqiqalik test — va shaxsiy rejangiz tayyor.</p>
           <button className={`${btn} mt-6 bg-white text-slate-900`} onClick={start}>{s.profile ? 'Continue Learning' : 'Start Learning'} →</button>

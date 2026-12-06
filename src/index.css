@@ -1492,7 +1492,10 @@ html.dark[data-bg='nebula'] body {
 }
 
 /* ---- Landing (premium) ---- */
-.lp { font-family: Inter, "Nunito", system-ui, sans-serif; background: #070b1a; color: #e6ecff; }
+.lp { font-family: Inter, "Nunito", system-ui, sans-serif; background: #070b1a; color: #e6ecff; overflow-x: clip; }
+/* A canvas that fails to get its CSS width (R3F resize glitch on some phones) must never
+   widen its grid column — cap it to the container instead of letting the layout explode. */
+.lp canvas { max-width: 100%; height: auto; }
 .lp .sora { font-family: Sora, Inter, system-ui, sans-serif; }
 .lp-grad { background: linear-gradient(100deg, #34d399, #60a5fa 40%, #a78bfa 75%, #fde68a); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: lp-shift 8s linear infinite; }
 @keyframes lp-shift { to { background-position: 200% center; } }

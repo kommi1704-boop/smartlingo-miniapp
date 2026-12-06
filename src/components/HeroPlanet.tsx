@@ -80,8 +80,12 @@ function Scene({ count }: { count: number }) {
 export default function HeroPlanet() {
   const mobile = typeof window !== 'undefined' && window.innerWidth < 640;
   return (
-    <Canvas camera={{ position: [0, 0, 6.2], fov: 45 }} dpr={[1, mobile ? 1.25 : 1.75]} gl={{ alpha: true, antialias: true }} style={{ background: 'transparent' }}>
-      <Scene count={mobile ? 120 : 260} />
-    </Canvas>
+    // Out of flow (absolute) so the canvas can never widen the hero grid column —
+    // on some phones a mis-sized canvas used to stretch the whole page sideways.
+    <div className="absolute inset-0">
+      <Canvas camera={{ position: [0, 0, 6.2], fov: 45 }} dpr={[1, mobile ? 1.25 : 1.75]} gl={{ alpha: true, antialias: true }} style={{ background: 'transparent' }}>
+        <Scene count={mobile ? 120 : 260} />
+      </Canvas>
+    </div>
   );
 }
