@@ -19,7 +19,6 @@ import { ChampionshipCard } from '../components/DailyExtras';
 import { JourneyCard } from '../components/journey/JourneyCard';
 import { Emo, Glyph } from '../components/Emo';
 import { WhatsNew } from '../components/WhatsNew';
-import { IntroTour } from '../components/IntroTour';
 import { APP_VERSION } from '../lib/version';
 import { cx, fmt } from '../lib/utils';
 import { LEVEL_DESC } from '../data/options';
@@ -341,7 +340,6 @@ export function Dashboard() {
       </Section>
 
       {/* first-run Lingo tour + post-update "what's new" card */}
-      <IntroTour />
       <WhatsNew />
     </div>
   );

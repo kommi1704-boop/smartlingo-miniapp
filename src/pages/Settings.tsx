@@ -325,6 +325,7 @@ export function Settings() {
           <div className="mt-3 flex flex-wrap gap-2">
             {botUser && <Button size="sm" variant="secondary" icon="share" onClick={() => shareToTelegram(`https://t.me/${botUser}`, 'SmartLingo AI bilan ingliz tilini o‘rganamiz! 🚀')}>Do‘stlarga ulashish</Button>}
             <Button size="sm" variant="secondary" icon="info" onClick={() => navigate('/welcome')}>SmartLingo haqida</Button>
+            <Button size="sm" variant="secondary" icon="info" onClick={() => updateSettings({ introDone: false })}>Tanishuvni qayta ko‘rish</Button>
             <Button size="sm" variant="danger" icon="trash" onClick={() => setConfirm(true)}>Barcha ma’lumotni o‘chirish</Button>
           </div>
         </Card>
