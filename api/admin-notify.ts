@@ -203,7 +203,10 @@ export async function runCampaignSend(
 
 function kOf(req: Req): string {
   try {
-    return new URL(req.url ?? '', 'http://local').searchParams.get('k') ?? '';
+    const u = new URL(req.url ?? '', 'http://local');
+    // the /api/weekly rewrite may keep the original path in req.url
+    if (u.pathname.endsWith('/weekly')) return 'weekly';
+    return u.searchParams.get('k') ?? '';
   } catch {
     return '';
   }
@@ -677,9 +680,8 @@ async function settleChampionship(db: DbCtx, token: string, appUrl: string): Pro
 
 async function weeklyHandler(req: Req, res: Res): Promise<void> {
   const secret = process.env.CRON_SECRET?.trim();
-  const viaCronHeader = header(req, 'x-vercel-cron') === '1';
   const viaSecret = secret ? header(req, 'authorization') === `Bearer ${secret}` : false;
-  if (!viaCronHeader && !viaSecret) {
+  if (!viaSecret) {
     res.status(401).json({ error: 'unauthorized' });
     return;
   }

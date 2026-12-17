@@ -252,7 +252,7 @@ confirmations, the existing wallet is reused).
   that opens the Mini App. Max **one message per user per day**; learners holding a streak
   freeze are skipped. The input comes from the tiny `presence` table, refreshed on every
   progress sync.
-- Cron auth: Vercel sends `x-vercel-cron: 1`. Optionally set `CRON_SECRET` in Vercel and you
+- Cron auth: `CRON_SECRET` is REQUIRED (Vercel sends it as `Authorization: Bearer <CRON_SECRET>`).
   can also call `https://<app>/api/reminders` with `Authorization: Bearer <secret>` manually.
   Everything else is rejected (401).
 

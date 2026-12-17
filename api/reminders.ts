@@ -98,9 +98,8 @@ export function selectTargets(
 
 export default async function handler(req: Req, res: Res): Promise<void> {
   const secret = process.env.CRON_SECRET?.trim();
-  const viaCronHeader = header(req, 'x-vercel-cron') === '1';
   const viaSecret = secret ? header(req, 'authorization') === `Bearer ${secret}` : false;
-  if (!viaCronHeader && !viaSecret) {
+  if (!viaSecret) {
     res.status(401).json({ error: 'unauthorized' });
     return;
   }
