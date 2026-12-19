@@ -127,6 +127,7 @@ export async function applyPendingCredits(info: BillingInfo, opts: { notify?: bo
   }
   let payTotal = 0;
   let giftTotal = 0;
+  let champTotal = 0;
   const payIds: string[] = [];
   const grantIds: string[] = [];
   for (const p of freshPays) {
@@ -139,10 +140,12 @@ export async function applyPendingCredits(info: BillingInfo, opts: { notify?: bo
     addCoins(g.coins, { silent: true });
     markApplied(g.id);
     grantIds.push(g.id);
-    giftTotal += g.coins;
+    if ((g as { source?: string }).source === 'championship') champTotal += g.coins;
+    else giftTotal += g.coins;
   }
   if (opts.notify !== false) {
     if (payTotal > 0) toast(`🪙 +${payTotal} Coin hisobingizga qo‘shildi — Stars to‘lovi tasdiqlandi`, 'success', 3600);
+    if (champTotal > 0) toast(`🏆 +${champTotal} Coin hisobingizga qo‘shildi — haftalik chempionat mukofoti!`, 'success', 4200);
     if (giftTotal > 0) toast(`🎉 +${giftTotal} Coin hisobingizga qo‘shildi — do‘st taklifi mukofoti!`, 'success', 3600);
   }
   await ackIds(payIds);

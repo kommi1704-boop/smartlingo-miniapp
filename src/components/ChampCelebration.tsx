@@ -6,6 +6,7 @@ import { hasSession, haptic } from '../lib/telegram';
 import { xpApi } from '../lib/xpApi';
 import { playSfx } from '../lib/sfx';
 import { navigate } from '../lib/router';
+import { checkPendingCredits } from '../lib/billing';
 import { Mascot } from './Mascot';
 import { Button } from './ui';
 
@@ -26,6 +27,7 @@ export function ChampCelebration() {
       if (!live || !latest || !mine || st.settings.champSeen === latest.week) return;
       setWin({ week: latest.week, place: mine.rank, xp: mine.xp, coins: mine.prizes?.coins ?? 0, bonusXp: mine.prizes?.xp ?? 0, frame: !!mine.prizes?.frame });
       haptic('success'); playSfx('achievement');
+      void checkPendingCredits(); // make sure the prize coins are in the wallet when the popup shows
     }).catch(() => undefined);
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
