@@ -9,17 +9,16 @@ import { Mascot, type Mood } from './Mascot';
 import { Button } from './ui';
 
 const NAV = '[aria-label="Pastki menyu"], [aria-label="Asosiy menyu"]';
-const HEAD = 'main h1, main h2, main';
 const STEPS: [path: string, target: string, mood: Mood, title: string, text: string][] = [
   ['/', '', 'wow', 'Salom, men Lingoman!', 'Hozir butun ilovani birga aylanib chiqamiz.'],
   ['/', NAV, 'wink', 'Asosiy menyu', 'Istalgan bo‘limga shu yerdan o‘tasiz.'],
-  ['/journey', HEAD, 'happy', 'Kunlik safari', 'Har kuni shundan boshlang: kashfiyot, so‘z va mini-o‘yin.'],
-  ['/vocab', HEAD, 'think', 'So‘zlar', 'Yangi so‘zlarni shu yerda o‘rganib, takrorlaysiz.'],
-  ['/tutor', HEAD, 'love', 'AI ustoz', 'Menga savol bering yoki ingliz tilida suhbatlashing.'],
-  ['/games', HEAD, 'cheer', 'O‘yinlar', 'O‘ynab mashq qiling va Coin yig‘ing.'],
-  ['/battle', HEAD, 'wow', 'Janglar', 'Do‘stingiz bilan bellashib, reytingingizni oshiring.'],
-  ['/championship', HEAD, 'proud', 'Haftalik chempionat', 'Top-3 ga Coin va XP, 1-o‘ringa chempion ramkasi ham beriladi.'],
-  ['/shop', HEAD, 'happy', 'Do‘kon', 'Coinlaringizni avatar va ramkalarga almashtiring.'],
+  ['/journey', 'main > div > div > section', 'happy', 'Kunlik safari', 'Har kuni shundan boshlang: kashfiyot, so‘z va mini-o‘yin.'],
+  ['/vocab', '.today-card', 'think', 'So‘zlar', 'Yangi so‘zlarni shu yerda o‘rganib, takrorlaysiz.'],
+  ['/tutor', '.tutor-log', 'love', 'AI ustoz', 'Menga savol bering yoki ingliz tilida suhbatlashing.'],
+  ['/games', 'main > div > div > a', 'cheer', 'O‘yinlar', 'O‘ynab mashq qiling va Coin yig‘ing.'],
+  ['/battle', 'main > div > div > :nth-child(1)', 'wow', 'Janglar', 'Do‘stingiz bilan bellashib, reytingingizni oshiring.'],
+  ['/championship', 'main > div > div > :nth-child(2)', 'proud', 'Haftalik chempionat', 'Top-3 ga Coin va XP, 1-o‘ringa chempion ramkasi ham beriladi.'],
+  ['/shop', 'main > div > div > :nth-child(2)', 'happy', 'Do‘kon', 'Coinlaringizni avatar va ramkalarga almashtiring.'],
   ['/', '', 'cheer', 'Tayyorsiz!', 'Birinchi safaringizni boshlaymiz.'],
 ];
 
@@ -53,8 +52,13 @@ export function IntroTour() {
 
   if (!active) return null;
   const last = step === STEPS.length - 1;
-  const h = box ? Math.min(box.height, 200) : 0;
+  const h = box ? Math.min(box.height, 260) : 0;
   const low = box ? box.top > window.innerHeight / 2 : false; // card goes opposite the target
+  const W = window.innerWidth, H = window.innerHeight;
+  const cardTop = !box ? H * 0.34 : low ? H * 0.1 : Math.min(box.top + h + 24, H - 300);
+  // Lingo perches on the top corner of the target, alternating sides; centred when nothing is lit
+  const lingoLeft = !box ? W / 2 - 42 : Math.max(8, Math.min(W - 92, step % 2 ? box.right - 70 : box.left - 6));
+  const lingoTop = !box ? H * 0.34 - 96 : low ? cardTop - 40 : Math.max(52, box.top - 64);
   const finish = () => {
     haptic('success');
     updateSettings({ introDone: true, seenVersion: APP_VERSION });
@@ -72,15 +76,15 @@ export function IntroTour() {
       ) : (
         <div className="absolute inset-0 bg-black/70" />
       )}
+      {/* Lingo flies to the spotlighted card: position is animated, so every step is a flight */}
       <div
-        className="absolute left-1/2 w-[min(92vw,24rem)] -translate-x-1/2 transition-all duration-700 motion-reduce:transition-none"
-        style={{ top: !box ? '28%' : low ? '8%' : Math.min(box.top + h + 20, window.innerHeight - 330) }}
+        className="pointer-events-none absolute transition-all duration-[900ms] ease-[cubic-bezier(.34,1.4,.64,1)] motion-reduce:transition-none"
+        style={{ top: lingoTop, left: lingoLeft }}
       >
-        {/* Lingo swings side to side on every step: that is the "flight" */}
-        <div className="w-fit transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `translateX(${step % 2 ? 'min(62vw, 16rem)' : '0px'}) rotate(${step % 2 ? 8 : -8}deg)` }}>
-          <Mascot mood={mood} size={96} />
-        </div>
-        <div className="rounded-3xl bg-surface p-5 shadow-2xl" aria-live="polite">
+        <div className="lingo-bob"><Mascot mood={mood} size={84} /></div>
+      </div>
+      <div className="absolute left-1/2 w-[min(92vw,24rem)] -translate-x-1/2" style={{ top: cardTop }}>
+        <div key={step} className="rounded-3xl bg-surface p-5 shadow-2xl" aria-live="polite">
           <h2 className="text-lg font-black">{title}</h2>
           <p className="mt-1 text-sm font-semibold text-muted">{text}</p>
           <div className="mt-4 flex gap-2">

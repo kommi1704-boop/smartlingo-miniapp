@@ -36,6 +36,7 @@ import { speak, stopSpeaking, ttsAvailable, parseTranscript, playLines } from '.
 import { vocabRecallItems, type VocabRecallItem } from '../../lib/journey';
 import { THEME_VIDEOS } from '../../data/videos';
 import { VideoPlayer } from './VideoPlayer';
+import { FactGaps } from './FactGaps';
 import { haptic } from '../../lib/telegram';
 import { playSfx } from '../../lib/sfx';
 import { Emo } from '../Emo';
@@ -174,6 +175,7 @@ export function DiscoverStage({ stage, onDone }: StageProps) {
   const s = getState();
   const [opened, setOpened] = useState<number[]>([]);
   const [quizDone, setQuizDone] = useState<QuizOutcome | null>(null);
+  const [gapsDone, setGapsDone] = useState(false);
   const [discoveryPending, setDiscoveryPending] = useState<{ day: string } | null>(null);
   const facts = stage.facts ?? [];
   const allOpen = facts.length > 0 && opened.length >= facts.length;
@@ -249,7 +251,8 @@ export function DiscoverStage({ stage, onDone }: StageProps) {
           );
         })}
       </div>
-      {allOpen && !quizDone && (
+      {allOpen && !gapsDone && <FactGaps facts={facts} onDone={() => setGapsDone(true)} />}
+      {allOpen && gapsDone && !quizDone && (
         <div className="mt-4">
           <p className="mb-2 px-1 text-[13px] font-black">Tekshiruv savoli:</p>
           <StageQuiz title="Kashfiyot tekshiruvi" questions={[check]} kind="reading" onDone={(o) => setQuizDone(o)} />
