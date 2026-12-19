@@ -10,6 +10,7 @@ import { startSessionKeepAlive } from './lib/webSession';
 import { Shell, TAB_ROOTS } from './components/Shell';
 import { Overlays } from './components/Overlays';
 import { IntroTour } from './components/IntroTour';
+import { ChampCelebration } from './components/ChampCelebration';
 import { MusicController } from './components/MusicController';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Button, Empty } from './components/ui';
@@ -163,6 +164,7 @@ export function App() {
       </Shell>
       <Overlays />
       <IntroTour />
+      <ChampCelebration />
       <MusicController />
     </>
   );

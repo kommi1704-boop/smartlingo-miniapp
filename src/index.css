@@ -1610,3 +1610,6 @@ html.dark[data-bg='nebula'] body {
 .mission-card.is-ready { border-color: color-mix(in srgb, var(--sk) 70%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sk) 16%, transparent), 0 14px 30px -20px var(--sk); }
 .mission-card.is-done { opacity: .78; }
 .mission-ico { display: flex; height: 44px; width: 44px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 15px; background: color-mix(in srgb, var(--sk) 16%, var(--c-surface)); border: 1px solid color-mix(in srgb, var(--sk) 40%, transparent); }
+@keyframes lingo-bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-8px) rotate(4deg); } }
+.lingo-bob { animation: lingo-bob 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .lingo-bob { animation: none; } }
