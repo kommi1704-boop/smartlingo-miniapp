@@ -657,14 +657,21 @@ async function settleChampionship(db: DbCtx, token: string, appUrl: string): Pro
   }
 
   const awarded: number[] = [];
+  const failed: string[] = [];
   for (const w of winners) {
     const coins = w.prizes?.coins ?? 0;
-    await fetch(`${db.url}/rest/v1/coin_grants?on_conflict=id`, {
+    const gr = await fetch(`${db.url}/rest/v1/coin_grants?on_conflict=id`, {
       method: 'POST',
       headers: { ...sbHeaders(db.key), prefer: 'resolution=ignore-duplicates,return=minimal' },
       body: JSON.stringify({ id: `gr_champ_${lastWeek}_${w.place}`, telegram_user_id: w.uid, coins, source: 'championship' }),
       signal: AbortSignal.timeout(15_000),
     }).catch(() => undefined);
+    // a failed insert used to be invisible: surface it in the cron response + Vercel logs
+    if (!gr || !gr.ok) {
+      const why = gr ? `${gr.status} ${(await gr.text().catch(() => '')).slice(0, 200)}` : 'network';
+      console.error('champ coin_grants insert failed', w.uid, why);
+      failed.push(`coins:${w.uid}:${why}`);
+    }
     await grantXp(db, w.uid, events.champPrize(lastWeek, w.place), 'champ_prize', w.prizes?.xp ?? 0, undefined, false);
     await dispatch(db, token, appUrl, {
       uid: w.uid,
@@ -675,7 +682,7 @@ async function settleChampionship(db: DbCtx, token: string, appUrl: string): Pro
     });
     awarded.push(w.uid);
   }
-  return { week: lastWeek, settled: true, recovered: !settle.settled, winners: winners.map((w) => ({ place: w.place, uid: w.uid, xp: w.xp })), awarded };
+  return { week: lastWeek, settled: true, recovered: !settle.settled, winners: winners.map((w) => ({ place: w.place, uid: w.uid, xp: w.xp })), awarded, failed };
 }
 
 /**

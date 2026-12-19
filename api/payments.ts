@@ -205,15 +205,17 @@ export default async function handler(req: Req, res: Res): Promise<void> {
         fetch(`${db.url}/rest/v1/referrals?select=referred_id&referrer_id=eq.${uid}&status=eq.rewarded`, { headers: h, signal: AbortSignal.timeout(15_000) }),
         fetch(`${db.url}/rest/v1/coin_grants?select=coins&telegram_user_id=eq.${uid}&source=like.referral*`, { headers: h, signal: AbortSignal.timeout(15_000) }),
       ]);
-      if (!histRes.ok || !tinyRes.ok || !pendRes.ok || !grantRes.ok || !refJoinRes.ok || !refEarnRes.ok) {
-        throw new Error(`supabase_${histRes.status}/${tinyRes.status}/${pendRes.status}/${grantRes.status}/${refJoinRes.status}/${refEarnRes.status}`);
+      // Coins owed to the learner (payments + gifts such as championship prizes) must never be
+      // blocked by the cosmetic referral statistics, so only the ledger queries are mandatory.
+      if (!histRes.ok || !tinyRes.ok || !pendRes.ok || !grantRes.ok) {
+        throw new Error(`supabase_${histRes.status}/${tinyRes.status}/${pendRes.status}/${grantRes.status}`);
       }
       const history = (await histRes.json()) as PaymentRow[];
       const tinyRows = (await tinyRes.json()) as { id: string }[];
       const pending = (await pendRes.json()) as { id: string; coins: number; package_id: string }[];
       const grants = (await grantRes.json()) as GrantRow[];
-      const invited = (await refJoinRes.json()) as { referred_id: number }[];
-      const earnedRows = (await refEarnRes.json()) as { coins: number }[];
+      const invited = refJoinRes.ok ? ((await refJoinRes.json()) as { referred_id: number }[]) : [];
+      const earnedRows = refEarnRes.ok ? ((await refEarnRes.json()) as { coins: number }[]) : [];
 
       res.status(200).json({
         enabled: true,
