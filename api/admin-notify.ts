@@ -24,7 +24,7 @@
 import crypto from 'node:crypto';
 import { adminIdsFromEnv } from './bot.js';
 import { NOTIFY_KINDS, dispatch, fetchPrefsMap, logCronRun, sbHeaders, uztHour, type DbCtx, type NotifyKind } from './_lib/notify.js';
-import { champSettle, events, grantXp, shiftDay, tashkentDay, weekMonday, type ChampWinner, type Ledger } from './_lib/xpcore.js';
+import { champSettle, champTop, events, grantXp, shiftDay, tashkentDay, weekMonday, type ChampWinner, type Ledger } from './_lib/xpcore.js';
 import { uztDay } from './progress.js';
 
 export const AUDIENCES = ['all', 'active', 'inactive'] as const;
@@ -678,6 +678,34 @@ async function settleChampionship(db: DbCtx, token: string, appUrl: string): Pro
   return { week: lastWeek, settled: true, recovered: !settle.settled, winners: winners.map((w) => ({ place: w.place, uid: w.uid, xp: w.xp })), awarded };
 }
 
+/**
+ * Sunday evening nudge: learners ranked 4th-10th are told how many XP separate them
+ * from the 3rd place (the last prize spot). One message per user per week
+ * (eventKey champnudge:<week>), 'weekly' notification category, opt-outs respected.
+ */
+async function sundayChampNudge(db: DbCtx, token: string, appUrl: string): Promise<Record<string, unknown>> {
+  const week = weekMonday(tashkentDay());
+  const top = await champTop(db, week, 10);
+  if (top.length < 4) return { week, nudged: 0 };
+  const prefs = await fetchPrefsMap(db);
+  const thirdXp = top[2].xp;
+  let sent = 0;
+  for (let i = 3; i < top.length; i++) {
+    const { uid, xp } = top[i];
+    if (prefs.get(uid)?.categories.weekly === false) continue;
+    const gap = thirdXp - xp + 1;
+    const r = await dispatch(db, token, appUrl, {
+      uid,
+      kind: 'weekly',
+      eventKey: `champnudge:${week}`,
+      text: `🔥 Haftalik chempionatda hozir ${i + 1}-o‘rindasiz!\n\nTop-3 ga kirish uchun atigi ${gap} XP yetishmayapti. Bugun biroz mashq qilsangiz — mukofot sizniki bo‘lishi mumkin! 🏆`,
+      button: { label: '🏆 Chempionat', webApp: true },
+    });
+    if (r.status === 'sent') sent++;
+  }
+  return { week, candidates: top.length - 3, nudged: sent };
+}
+
 async function weeklyHandler(req: Req, res: Res): Promise<void> {
   const secret = process.env.CRON_SECRET?.trim();
   const viaSecret = secret ? header(req, 'authorization') === `Bearer ${secret}` : false;
@@ -704,6 +732,7 @@ async function weeklyHandler(req: Req, res: Res): Promise<void> {
   try {
     // ---------- 0) weekly championship settlement (Phase 5; idempotent) ----------
     out.championship = await settleChampionship(db, token, appUrl);
+    if (new Date(`${today}T12:00:00Z`).getUTCDay() === 0 || force) out.champNudge = await sundayChampNudge(db, token, appUrl);
 
     // ---------- 1) weekly challenge (Mondays, active learners, prefs respected) ----------
     if (isMonday || force) {

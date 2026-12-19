@@ -442,10 +442,10 @@ async function handleChampionship(db: Ledger, uid: number): Promise<Record<strin
     db,
     `champions?order=week_start.desc&limit=24&select=week_start,place,telegram_user_id,xp,prizes`,
   )) ?? [];
-  const weekMap = new Map<string, { rank: number; uid: number; xp: number; name?: string }[]>();
+  const weekMap = new Map<string, { rank: number; uid: number; xp: number; name?: string; prizes?: Record<string, unknown> }[]>();
   for (const r of histRows) {
     const list = weekMap.get(r.week_start) ?? [];
-    list.push({ rank: r.place, uid: Number(r.telegram_user_id), xp: Number(r.xp) || 0, name: nameOf(Number(r.telegram_user_id)) });
+    list.push({ rank: r.place, uid: Number(r.telegram_user_id), xp: Number(r.xp) || 0, name: nameOf(Number(r.telegram_user_id)), prizes: r.prizes });
     weekMap.set(r.week_start, list);
   }
   const history = [...weekMap.entries()].slice(0, 8).map(([week, winners]) => ({ week, winners: winners.sort((a, b) => a.rank - b.rank) }));
