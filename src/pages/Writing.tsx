@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Mascot } from '../components/Mascot';
 import { WRITING } from '../data/writing';
 import { useApp } from '../store/store';
 import { addMistakes, record, submitWriting } from '../store/actions';
@@ -194,6 +195,7 @@ export function WritingPage({ id }: { id: string }) {
 
       {saved !== null && (
         <div className="reward-card pop-in mt-4">
+          <div className="relative flex justify-center"><Mascot mood="celebrate" size={112} /></div>
           <div className="relative flex justify-center gap-1.5">
             {[0, 1, 2].map((n) => <span key={n} className={cx('reward-star', n >= (words >= prompt.minWords ? ((result?.issues.length ?? 0) <= 2 ? 3 : 2) : 1) && 'off')} style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}
           </div>

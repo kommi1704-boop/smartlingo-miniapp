@@ -1,6 +1,7 @@
 // Learning hub — one place for every study tool ("O‘rganish" tab).
 // All content numbers are derived from the REAL data arrays, so newly added
 // material (reading/listening/…) is reflected here automatically.
+import { LingoIcon } from '../components/Mascot';
 import { useMemo } from 'react';
 import { A } from '../lib/router';
 import { useApp } from '../store/store';
@@ -101,7 +102,7 @@ export function Learn() {
         <div className="grid gap-2.5 sm:grid-cols-2">
           {tools.map((t) => (
             <A key={t.path} to={t.path} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 transition hover:-translate-y-0.5 hover:border-accent/40 active:scale-[0.98]">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-violet-500/20 text-sky-400"><Icon name={t.icon} className="h-5 w-5" /></span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 to-violet-500/20 text-sky-400">{t.path === '/tutor' ? <LingoIcon size={34} /> : <Icon name={t.icon} className="h-5 w-5" />}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold">{t.label}</span>
                 <span className="block truncate text-xs text-muted">{t.desc}</span>

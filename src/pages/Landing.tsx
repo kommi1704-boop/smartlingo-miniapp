@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { LingoIcon, Mascot } from '../components/Mascot';
 import { navigate } from '../lib/router';
 import { WebLogin } from '../components/WebLogin';
 import { hasSession, isTelegram, openExternal } from '../lib/telegram';
@@ -170,6 +171,7 @@ export function Landing() {
             <Safe fallback={<CssPlanet />}>
               <Suspense fallback={<CssPlanet />}><HeroPlanet /></Suspense>
             </Safe>
+            <Mascot mood="happy" size={132} className="!absolute bottom-0 left-0 z-10 sm:!h-48 sm:!w-48" title="Lingo — SmartLingo maskoti" />
           </div>
         </div>
         <div className="mx-auto grid max-w-3xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-center">
@@ -209,7 +211,7 @@ export function Landing() {
           <p className="mt-3 text-slate-300">Grammatikani tushuntiradi, xatolaringizni tuzatadi va darajangizga mos misollar keltiradi — 24/7.</p>
         </div>
         <div className="lp-reveal rounded-3xl border border-white/10 bg-white/[0.04] p-4 shadow-[0_0_60px_#8b5cf633] backdrop-blur">
-          <div className="mb-3 flex items-center gap-2 text-xs text-slate-400"><span className="h-2 w-2 rounded-full bg-emerald-400" style={{ animation: 'lp-glow 1.6s infinite' }} /> SmartLingo Tutor · online</div>
+          <div className="mb-3 flex items-center gap-2 text-xs text-slate-400"><LingoIcon size={28} /> <span className="h-2 w-2 rounded-full bg-emerald-400" style={{ animation: 'lp-glow 1.6s infinite' }} /> Lingo · SmartLingo Tutor · online</div>
           <div className="min-h-[15rem] space-y-2.5">
             {CHAT.slice(0, msgs).map(([w, t], i) => (
               <div key={`${i}-${msgs > i}`} className={`lp-pop max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${w === 'me' ? 'ml-auto bg-blue-600' : 'bg-white/10'}`}>{t}</div>

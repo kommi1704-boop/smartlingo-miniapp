@@ -5,7 +5,7 @@ import { Button, ProgressBar, ProgressRing } from './ui';
 import { Icon } from './Icon';
 import { haptic } from '../lib/telegram';
 import { playSfx } from '../lib/sfx';
-import { Confetti, Mascot, type Mood } from './Mascot';
+import { Confetti, LingoBubble, LingoReaction, Mascot, type Mood } from './Mascot';
 import { cx } from '../lib/utils';
 
 interface Props {
@@ -65,11 +65,11 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
     const msg =
       ratio === 1 ? 'Ofarin — hammasi to‘g‘ri chiqdi!' : ratio >= 0.8 ? 'Zo‘r natija, bir-ikki tasini ham tuzatib olamiz' : ratio >= 0.6 ? 'Bajarildi — shunday davom eting' : 'Bu safar chiqmadi, mayli — xatolar eng yaxshi ustoz. Yana urinamiz';
     const stars = ratio === 1 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.4 ? 1 : 0;
-    const mood: Mood = ratio === 1 ? 'cheer' : ratio >= 0.6 ? 'happy' : 'think';
+    const mood: Mood = ratio >= 0.8 ? 'celebrate' : ratio >= 0.6 ? 'happy' : 'think';
     return (
       <div className="reward-card pop-in">
         {ratio >= 0.8 && <Confetti count={30} />}
-        <div className="flex justify-center"><Mascot mood={mood} size={92} /></div>
+        <div className="flex justify-center"><Mascot mood={mood} size={128} /></div>
         <div className="mt-2 flex justify-center gap-1.5" aria-label={`${stars} / 3 yulduz`}>
           {[0, 1, 2].map((n) => <span key={n} className={cx('reward-star', n >= stars && 'off')} style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}
         </div>
@@ -81,7 +81,7 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
             </div>
           </ProgressRing>
         </div>
-        <p className="mt-3 text-lg font-bold">{msg}</p>
+        <LingoBubble text={msg} className="mx-auto mt-3 max-w-xs !rounded-2xl !text-base" />
         <div className="mt-2"><span className="xp-chip">+{outcome.xp} XP</span></div>
         <p className="mt-2 text-xs text-slate-300">
           {outcome.firstCompletion ? 'Birinchi marta bajarildi uchun bonus bilan. ' : ''}
@@ -136,8 +136,10 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
         </div>
         {picked !== null && (
           <div className={cx('slide-up mt-4 rounded-2xl p-3.5 text-sm', picked === q.answer ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-100' : 'bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-100')} aria-live="polite">
-            <p className="font-bold">{picked === q.answer ? 'To‘g‘ri, barakalla!' : `Noto‘g‘ri. To‘g‘ri javob: ${q.options[q.answer]}`}</p>
-            <p className="mt-1">{q.explain}</p>
+            <LingoReaction correct={picked === q.answer}>
+              <p className="font-bold">{picked === q.answer ? 'To‘g‘ri, barakalla!' : `Noto‘g‘ri. To‘g‘ri javob: ${q.options[q.answer]}`}</p>
+              <p className="mt-1">{q.explain}</p>
+            </LingoReaction>
           </div>
         )}
       </div>

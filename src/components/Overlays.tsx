@@ -50,10 +50,11 @@ export function Overlays() {
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 p-5" role="dialog" aria-modal="true" aria-label={current.title}>
           <div className="pop-in relative w-full max-w-sm rounded-3xl bg-surface p-6 text-center shadow-2xl">
             <Confetti key={current.title} />
-            <div className="flex justify-center"><Mascot mood="cheer" size={104} /></div>
-            <div className="bounce-soft -mt-1 text-5xl">{current.emoji}</div>
+            <div className="flex justify-center"><Mascot mood="celebrate" size={132} /></div>
+            {current.emoji !== '🤖' && <div className="bounce-soft mt-1 text-4xl">{current.emoji}</div>}
             <h2 className="mt-3 text-xl font-extrabold">{current.title}</h2>
             <p className="mt-1.5 text-sm text-muted">{current.text}</p>
+            <p className="mt-2 text-sm font-bold text-sky-600 dark:text-sky-300">Lingo: siz bilan faxrlanaman! 💙</p>
             {celebrations.length > 1 && <p className="mt-2 text-xs text-muted">Yana {celebrations.length - 1} ta yangilik bor</p>}
             <Button className="mt-5" full onClick={dismissCelebration} autoFocus>
               Ajoyib!

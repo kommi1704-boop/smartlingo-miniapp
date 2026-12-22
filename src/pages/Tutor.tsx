@@ -152,7 +152,7 @@ export function Tutor() {
   return (
     <div className="flex h-full min-h-[28rem] flex-col">
       <header className="tutor-head mb-3 flex items-center gap-3">
-        <Mascot size={52} mood={busy ? 'think' : 'happy'} title="Lingo" />
+        <Mascot size={58} mood={busy ? 'think' : 'happy'} title="Lingo" />
         <div className="min-w-0 flex-1">
           <h1 className="text-lg font-black leading-tight">Lingo · AI Tutor</h1>
           <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-300">
@@ -189,7 +189,7 @@ export function Tutor() {
         ))}
         {busy && (
           <div className="flex items-end gap-1.5" aria-label="Lingo yozmoqda">
-            <Mascot size={30} animate={false} className="mb-1" />
+            <Mascot size={32} animate={false} className="mb-1" />
             <div className="bubble-ai flex gap-1.5 px-4 py-3.5">
               {[0, 1, 2].map((i) => <span key={i} className="bounce-soft h-2 w-2 rounded-full bg-sky-400" style={{ animationDelay: `${i * 0.15}s` }} />)}
             </div>
@@ -285,7 +285,7 @@ function Bubble({ role, children, demo, link }: { role: 'user' | 'assistant'; ch
   const mine = role === 'user';
   return (
     <div className={cx('flex items-end gap-1.5', mine ? 'justify-end' : 'justify-start')}>
-      {!mine && <Mascot size={30} animate={false} className="mb-1" />}
+      {!mine && <Mascot size={32} animate={false} className="mb-1" />}
       <div className={cx('max-w-[84%] px-4 py-2.5 text-[15px] leading-relaxed', mine ? 'bubble-me' : 'bubble-ai')}>
         <p className="whitespace-pre-line">{children}</p>
         {link && (

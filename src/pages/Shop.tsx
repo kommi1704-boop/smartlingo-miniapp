@@ -13,7 +13,7 @@ import { Button, Card, Modal, PageHeader, Pill, ProgressBar, Section, Tabs } fro
 import { FramedEmoji } from '../components/Avatar';
 import { Glyph } from '../components/Emo';
 import { Icon } from '../components/Icon';
-import { Confetti } from '../components/Mascot';
+import { Confetti, LingoIcon } from '../components/Mascot';
 import { navigate } from '../lib/router';
 
 type TabId = 'frames' | 'avatars' | 'names' | 'titles' | 'gifts';
@@ -149,7 +149,7 @@ export function Shop() {
             return (
               <Card key={q.id} className={cx('!p-3.5', claimed && 'opacity-70')}>
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl dark:bg-amber-500/20"><Glyph emoji={q.emoji} size={26} /></span>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl dark:bg-amber-500/20">{q.counter === 'tutor' ? <LingoIcon size={34} /> : <Glyph emoji={q.emoji} size={26} />}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold">{q.title}</p>
                     <ProgressBar

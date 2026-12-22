@@ -15,7 +15,7 @@ import {
   notConfigured, openChallenge, submitScore, syncPvp, type BattleView, type LiveSync, type SyncResult,
 } from '../lib/battleApi';
 import { Button, Card, Modal, Notice, Pill, ProgressBar, Section } from '../components/ui';
-import { Confetti, Mascot } from '../components/Mascot';
+import { Confetti, LingoIcon, Mascot } from '../components/Mascot';
 import { Icon } from '../components/Icon';
 import { haptic, shareToTelegram } from '../lib/telegram';
 import { playSfx } from '../lib/sfx';
@@ -487,7 +487,7 @@ export function Battle() {
             <span className="flex h-3 w-3 animate-bounce rounded-full bg-sky-500 [animation-delay:300ms]" />
           </div>
           <div className="mt-5 flex flex-col gap-2">
-            <Button onClick={startAi}>🤖 Lingo AI bilan o‘ynash</Button>
+            <Button onClick={startAi}><LingoIcon size={24} /> Lingo AI bilan o‘ynash</Button>
             <Button variant="secondary" onClick={cancelSearch}>Bekor qilish</Button>
           </div>
         </Card>
@@ -523,7 +523,7 @@ export function Battle() {
         <Bar emoji="⚔️" title="Jang tugadi" onBack={() => setPhase('lobby')} />
         <Card className="pop-in relative text-center">
           {win && <Confetti count={44} />}
-          <div className="flex justify-center"><Mascot mood={win ? 'cheer' : draw ? 'happy' : 'think'} size={92} /></div>
+          <div className="flex justify-center"><Mascot mood={win ? 'celebrate' : draw ? 'happy' : 'think'} size={128} /></div>
           <p className="mt-1 text-2xl font-extrabold">{win ? '🏆 G‘alaba!' : draw ? '🤝 Durrang!' : '💪 Mag‘lubiyat'}</p>
           <p className="mt-1 text-sm text-muted">{outcome.opponent}ga qarshi</p>
           <div className="mt-4 flex items-center justify-center gap-4">
@@ -534,7 +534,7 @@ export function Battle() {
             </div>
             <div className="text-2xl font-extrabold text-muted">:</div>
             <div className="text-center">
-              <div className="text-3xl">{outcome.vs === 'ai' ? '🤖' : '🙂'}</div>
+              <div className="text-3xl">{outcome.vs === 'ai' ? <LingoIcon size={40} /> : '🙂'}</div>
               <div className="mt-0.5 text-xs font-bold">{outcome.opponent}</div>
               <div className="text-2xl font-extrabold text-rose-500">{outcome.them}</div>
             </div>
@@ -640,7 +640,7 @@ export function Battle() {
           onClick={startAi}
           className="rounded-3xl border-2 border-amber-200 bg-amber-50 p-4 text-left transition hover:border-amber-400 dark:border-amber-400/30 dark:bg-amber-500/10"
         >
-          <div className="text-3xl">🤖</div>
+          <LingoIcon size={40} />
           <p className="mt-1.5 font-extrabold">Lingo AI bilan jang</p>
           <p className="mt-0.5 text-xs text-muted">Lingo sizning darajangizda o‘ynaydi va ba’zan adashadi — tez hamda to‘g‘ri javob bilan uni yutishingiz mumkin.</p>
         </button>
@@ -848,7 +848,7 @@ function Duel({ questions, mode, oppName, oppId, oppAvatar, seed, accuracy, user
     res === 'you'
       ? 'To‘g‘ri javob birinchi bo‘ldi — ochko sizniki! ⚡'
       : res === 'ai'
-        ? 'Lingo oldin to‘g‘ri javob berdi — ochko raqibniki 🤖'
+        ? 'Lingo oldin to‘g‘ri javob berdi — ochko raqibniki'
         : res === 'nobody'
           ? 'Hech kim to‘g‘ri javob topmadi 🤝'
           : res === 'timeout'
@@ -889,7 +889,7 @@ function Duel({ questions, mode, oppName, oppId, oppAvatar, seed, accuracy, user
             )}
             <p className="text-xl font-extrabold leading-none text-rose-500">{mode === 'ai' ? aiScore : '…'}</p>
           </div>
-          <span className="text-2xl">{oppAvatar}</span>
+          <span className="text-2xl">{mode === 'ai' ? <LingoIcon size={36} /> : oppAvatar}</span>
         </div>
       </div>
 
@@ -964,11 +964,11 @@ function Duel({ questions, mode, oppName, oppId, oppAvatar, seed, accuracy, user
           {res === 'you' ? (
             <Pill tone="green" className="pop-in !px-3 !py-1.5">⚡ Siz oldinda javob berdingiz — {myScore} : {aiScore}</Pill>
           ) : res === 'ai' ? (
-            <Pill tone="rose" className="pop-in !px-3 !py-1.5">🤖 Lingo oldinda javob berdi — {myScore} : {aiScore}</Pill>
+            <Pill tone="rose" className="pop-in !px-3 !py-1.5"><LingoIcon size={18} /> Lingo oldinda javob berdi — {myScore} : {aiScore}</Pill>
           ) : res !== null ? (
             <Pill tone="neutral" className="pop-in !px-3 !py-1.5">{res === 'nobody' ? '🤝 Ikkala javob ham xato' : '⏰ Vaqt tugadi'} — {myScore} : {aiScore}</Pill>
           ) : (
-            <Pill tone="amber" className="pop-in !px-3 !py-1.5">🤖 Lingo xato qildi ✗ — {myScore} : {aiScore}</Pill>
+            <Pill tone="amber" className="pop-in !px-3 !py-1.5"><LingoIcon size={18} /> Lingo xato qildi ✗ — {myScore} : {aiScore}</Pill>
           )}
         </div>
       )}

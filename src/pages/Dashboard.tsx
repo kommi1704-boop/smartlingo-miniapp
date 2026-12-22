@@ -13,7 +13,7 @@ import { today, dayOfYear } from '../lib/dates';
 import { Button, Card, LevelBadge, Section, StatTile } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { Avatar } from '../components/Avatar';
-import { LingoBubble, Mascot, type Mood } from '../components/Mascot';
+import { LingoBubble, LingoIcon, Mascot, type Mood } from '../components/Mascot';
 import { CountUp, DotChart, StreakWeek } from '../components/Alive';
 import { ChampionshipCard } from '../components/DailyExtras';
 import { JourneyCard } from '../components/journey/JourneyCard';
@@ -64,7 +64,7 @@ export function Dashboard() {
   // Lingo reacts to the learner's real state
   const hour = new Date().getHours();
   const everActive = Object.keys(s.activity).length > 0;
-  const lingoMood: Mood = sum.allDone ? 'proud' : hour >= 22 || hour < 5 ? 'sleep' : everActive && streak === 0 ? 'sad' : !everActive ? 'wow' : streak >= 7 ? 'love' : 'happy';
+  const lingoMood: Mood = sum.allDone ? 'celebrate' : hour >= 22 || hour < 5 ? 'sleep' : everActive && streak === 0 ? 'sad' : !everActive ? 'wow' : streak >= 7 ? 'love' : day ? 'excited' : 'happy';
   // a small set of natural greetings per time of day — the day of the year picks one,
   // so it feels less scripted but stays stable within a day
   const greetSets = [
@@ -83,7 +83,7 @@ export function Dashboard() {
     }
     if (lingoMood === 'sleep') return pick(['Zzz… kech bo‘ldi-da. Bitta qisqa mashq, keyin dam — kelishdikmi?', 'Uyquda ham lug‘at yodlayman 😴 Bitami, keyin bo’shamiz?']);
     if (lingoMood === 'sad') return pick(['Kechagi kun o‘tib ketdi… mayli, bo‘ldi qilib qo‘yamiz. Bugun bitta mashq bilan seriyani qaytaramiz', 'Seriyani yo‘qotdik, chidiydir. Bugungi mashq bilan qayta boshlaymizmi?']);
-    if (lingoMood === 'proud') return pick(['Bugungisi ham tugadi — zo‘r ketyapsiz! Xohlasangiz o‘yin yoki jang bilan yakunlaymiz', 'Reja bitdi! Endi dam olish ham mumkin, o‘yin ham 😄']);
+    if (lingoMood === 'celebrate') return pick(['Bugungisi ham tugadi — zo‘r ketyapsiz! Xohlasangiz o‘yin yoki jang bilan yakunlaymiz', 'Reja bitdi! Endi dam olish ham mumkin, o‘yin ham 😄']);
     if (lingoMood === 'wow') return pick(['Salom! Men Lingo. Birinchi mashqni birga boshlaymizmi?', 'Ooh, yangi o‘quvchi! Bir so‘zdan boshlaymiz, bo‘ladimi?']);
     if (lingoMood === 'love') return pick([`${streak} kunlik seriya! Men birovga bu qadar xursand bo‘lmasdim 😊`, `${streak} kun ketma-ket — o‘chirmaymiz bu olovni!`]);
     if (streak >= 3) return pick([`${streak} kunlik seriya bor. O‘chirmaymiz!`, `Seriya ${streak} kunda — davomi bor-ku!`]);
@@ -136,7 +136,7 @@ export function Dashboard() {
         </div>
 
         <div className="relative z-[1] mt-3 flex items-end gap-2">
-          <Mascot mood={lingoMood} size={96} title="Lingo — bosing, javob beradi" />
+          <Mascot mood={lingoMood} size={124} className="sm:!h-40 sm:!w-40" title="Lingo — bosing, javob beradi" />
           <div className="min-w-0 flex-1 pb-3">
             <LingoBubble text={lingoLine} />
           </div>
@@ -190,7 +190,7 @@ export function Dashboard() {
 
       {/* ---------- AI Tutor featured card ---------- */}
       <A to="/tutor" className="tile tile-purple rise-in mt-4 flex items-center gap-3 rounded-[26px] p-4" data-testid="home-tutor">
-        <Mascot mood="happy" size={64} title="Lingo" />
+        <Mascot mood="happy" size={76} interactive={false} className="-my-1" title="Lingo" />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-extrabold uppercase tracking-wider text-white/80">AI Tutor</span>
           <span className="block text-base font-black leading-snug">Lingo bilan gaplash</span>
@@ -249,7 +249,7 @@ export function Dashboard() {
         <div className="space-y-2.5">
           {missions.map((m, i) => (
             <div key={m.quest.id} className={cx('mission-card', m.claimable && 'is-ready', m.claimed && 'is-done')} style={{ ['--sk' as string]: ['#34d399', '#3b82f6', '#8b5cf6'][i % 3] }}>
-              <span className="mission-ico ml-1"><Glyph emoji={m.quest.emoji} size={24} /></span>
+              <span className="mission-ico ml-1">{m.quest.counter === 'tutor' ? <LingoIcon size={32} /> : <Glyph emoji={m.quest.emoji} size={24} />}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <p className="min-w-0 text-sm font-bold leading-tight">{m.quest.title}</p>

@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { Mascot } from '../components/Mascot';
 import type { Level, Quiz, VocabStatus, VocabWord } from '../types';
 import { LEVELS } from '../types';
 import { VOCAB } from '../data/vocab';
@@ -486,7 +487,7 @@ function Matching({ pool }: { pool: VocabWord[] }) {
       </div>
       {xp !== null && (
         <Card className="pop-in mt-4 text-center">
-          <div className="text-4xl">🎉</div>
+          <div className="flex justify-center"><Mascot mood="celebrate" size={112} /></div>
           <p className="mt-1 font-bold">Hammasi juftlandi! {errors === 0 ? 'Xatosiz!' : `${errors} ta xato bilan.`}</p>
           <p className="text-sm text-muted">+{xp} XP</p>
           {xpNote && <p className="mt-1 text-xs text-muted">{xpNote}</p>}

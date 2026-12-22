@@ -8,6 +8,7 @@
 // Nothing here awards XP or Coins for opening the map; progress and rewards come
 // only from the actual activities, exactly as before.
 
+import { LingoIcon } from '../components/Mascot';
 import { lazy, Suspense, useMemo, useState, Component, type ReactNode } from 'react';
 import { useApp } from '../store/store';
 import { goBack, navigate } from '../lib/router';
@@ -47,7 +48,7 @@ class SceneGuard extends Component<{ children: ReactNode; onFail: () => void }, 
 function MissionRow({ m }: { m: MissionView }) {
   return (
     <div className="flex items-center gap-3 py-2.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface2 text-xl">{m.quest.emoji}</span>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-surface2 text-xl">{m.quest.counter === 'tutor' ? <LingoIcon size={32} /> : m.quest.emoji}</span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-sm font-bold">{m.quest.title}</p>
@@ -229,7 +230,7 @@ export default function Universe() {
                       onClick={() => navigate(a.route)}
                       className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/5 p-2.5 text-left transition hover:border-cyan-300/40 hover:bg-white/10 active:scale-[0.98]"
                     >
-                      <span className="text-xl">{a.emoji}</span>
+                      <span className="text-xl">{a.route === '/tutor' ? <LingoIcon size={28} /> : a.emoji}</span>
                       <span className="min-w-0">
                         <span className="block truncate text-xs font-bold">{a.label}</span>
                         <span className="block truncate text-[10px] text-slate-300">{a.sub}</span>

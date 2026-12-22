@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Mascot } from '../components/Mascot';
 import { LessonSteps } from '../components/LessonKit';
 import { SPEAKING, SPEAKING_CHECKLIST } from '../data/speaking';
 import { useApp } from '../store/store';
@@ -168,6 +169,7 @@ export function SpeakingPage({ id }: { id: string }) {
           </Button>
         ) : (
           <div className="reward-card pop-in">
+            <div className="relative flex justify-center"><Mascot mood="celebrate" size={112} /></div>
             <div className="relative flex justify-center gap-1.5">
               {[0, 1, 2].map((n) => <span key={n} className={cx('reward-star', n >= Math.round((count / SPEAKING_CHECKLIST.length) * 3) && 'off')} style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}
             </div>

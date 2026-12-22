@@ -73,7 +73,7 @@ export function JourneyComplete({ onFinish }: { onFinish?: () => void }) {
         sfx: 'levelup',
         body: (
           <>
-            <div className="flex justify-center"><Mascot mood="cheer" size={110} /></div>
+            <div className="flex justify-center"><Mascot mood="celebrate" size={140} /></div>
             <p className="mt-2 text-[15px] font-bold leading-snug">«{session.titleEn}» — muvaffaqiyatli yakunlandi. Fantastik!</p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
               {session.stages.map((st) => (

@@ -46,12 +46,12 @@ const STAR_MSG = ['Bu safar chiqmadi — mayli, yana urinamiz. Xatolar ustoz-ku'
 
 export function GameEnd({ info, result, outcome, daily, onAgain, onExit }: { info: GameInfo; result: GameResult; outcome: GameOutcome; daily: boolean; onAgain: () => void; onExit: () => void }) {
   const [added, setAdded] = useState(false);
-  const mood = result.stars >= 3 ? 'cheer' : result.stars >= 1 ? 'happy' : 'think';
+  const mood = result.stars >= 3 ? 'celebrate' : result.stars >= 1 ? 'happy' : 'think';
   return (
     <div className="relative">
       {result.stars >= 2 && <Confetti />}
       <div className="reward-card">
-        <div className="relative flex justify-center"><Mascot mood={mood} size={96} /></div>
+        <div className="relative flex justify-center"><Mascot mood={mood} size={128} /></div>
         <h2 className="relative mt-1 flex items-center justify-center gap-2 text-xl font-extrabold"><Emo n={info.emo} size={22} /> {info.title}</h2>
         <div className="relative mt-2"><Stars n={result.stars} animate /></div>
         <p className="relative mt-1 text-sm text-slate-300">{STAR_MSG[result.stars]}</p>

@@ -17,6 +17,7 @@ import { haptic } from '../../lib/telegram';
 import { playSfx } from '../../lib/sfx';
 import { ttsAvailable } from '../../lib/tts';
 import { Emo } from '../Emo';
+import { Mascot } from '../Mascot';
 import { Icon } from '../Icon';
 import { Button } from '../ui';
 import { cx } from '../../lib/utils';
@@ -125,7 +126,7 @@ function RunnerInner({ session, j }: { session: JourneySession; j: JourneyState 
           lastDone && lastDone.stageId === stageOpen.id ? (
             /* ---- interstitial after a finished stage ---- */
             <div className="pop-in rounded-3xl border-2 border-emerald-200 bg-emerald-50/70 p-6 text-center dark:border-emerald-500/40 dark:bg-emerald-500/10">
-              <Emo n={stageOpen.emo as never} size={44} />
+              <div className="flex justify-center"><Mascot mood="celebrate" size={124} /></div>
               <h3 className="mt-2 text-xl font-extrabold">Bosqich bajarildi!</h3>
               {lastDone.total > 0 && <p className="mt-0.5 text-sm font-bold text-muted">{lastDone.score}/{lastDone.total} to‘g‘ri</p>}
               {lastDone.xp > 0 && (

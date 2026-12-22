@@ -7,7 +7,7 @@ import { isXpBoosted } from '../store/actions';
 import { streakOf, xpProgress } from '../lib/gamification';
 import { ProgressBar } from './ui';
 import { Emo } from './Emo';
-import { Mascot } from './Mascot';
+import { LingoIcon } from './Mascot';
 
 export interface NavItem {
   path: string;
@@ -112,7 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
                       isActive(path, n.path) ? 'bg-[linear-gradient(135deg,var(--c-leaf),#48b8f5)] text-white shadow-[0_6px_16px_-6px_rgba(var(--tint-leaf),0.6)]' : 'text-muted hover:bg-surface2 hover:text-ink',
                     )}
                   >
-                    <Icon name={n.icon} className="h-[18px] w-[18px]" />
+                    {n.path === '/tutor' ? <LingoIcon size={20} className="-mx-px" /> : <Icon name={n.icon} className="h-[18px] w-[18px]" />}
                     {n.label}
                   </A>
                 ))}
@@ -173,7 +173,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     aria-label={t.label}
                     className={cx('tap flex h-11 items-center justify-center gap-1.5 rounded-full text-[12px] font-extrabold', active ? 'nav-dot nav-bounce text-white' : 'text-muted')}
                   >
-                    {t.path === '/tutor' ? <Mascot size={active ? 26 : 28} animate={false} interactive={false} mood={active ? 'cheer' : 'happy'} /> : <Icon name={t.icon} className="h-[22px] w-[22px]" />}
+                    {t.path === '/tutor' ? <LingoIcon size={active ? 28 : 30} /> : <Icon name={t.icon} className="h-[22px] w-[22px]" />}
                     {active && <span>{t.label}</span>}
                   </A>
                 </li>

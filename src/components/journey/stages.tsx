@@ -40,7 +40,7 @@ import { FactGaps } from './FactGaps';
 import { haptic } from '../../lib/telegram';
 import { playSfx } from '../../lib/sfx';
 import { Emo } from '../Emo';
-import { Mascot } from '../Mascot';
+import { LingoReaction, Mascot } from '../Mascot';
 import { Button, Card, Pill, ProgressBar } from '../ui';
 import { SpeakButton } from '../SpeakButton';
 import { cx } from '../../lib/utils';
@@ -154,7 +154,9 @@ function StageQuiz({ title, questions, kind, lessonKey, onDone }: {
       </div>
       {revealed && (
         <div className={cx('mt-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold leading-snug', correct ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-rose-50 text-rose-800 dark:bg-rose-500/10 dark:text-rose-200')}>
-          <span className="font-black">{correct ? 'To‘g‘ri! ' : `To‘g‘ri javob: ${q.options[q.answer]}. `}</span>{q.explain}
+          <LingoReaction correct={correct} size={48}>
+            <span className="font-black">{correct ? 'To‘g‘ri! ' : `To‘g‘ri javob: ${q.options[q.answer]}. `}</span>{q.explain}
+          </LingoReaction>
         </div>
       )}
       {revealed && (
@@ -375,9 +377,11 @@ export function VocabStage({ stage, onDone }: StageProps) {
         </div>
         {revealed && (
           <>
-            <p className={cx('mt-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold', okChoice ? 'bg-emerald-50 dark:bg-emerald-500/10' : 'bg-surface2')}>
-              <span className="font-black">{item.word}</span> — {item.uz}
-            </p>
+            <div className={cx('mt-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold', okChoice ? 'bg-emerald-50 dark:bg-emerald-500/10' : 'bg-surface2')}>
+              <LingoReaction correct={okChoice} size={48}>
+                <p><span className="font-black">{item.word}</span> — {item.uz}</p>
+              </LingoReaction>
+            </div>
             {qi + 1 >= items.length
               ? <Button className="mt-3" size="lg" full icon="check" onClick={() => void finish()}>Yakunlash</Button>
               : <Button className="mt-3" size="lg" full icon="right" onClick={() => { setPicked(null); setQi(qi + 1); }}>Keyingi</Button>}
@@ -425,7 +429,9 @@ function WordOrder({ sentence, uz, onSolved }: { sentence: string; uz: string; o
       </div>
       {tried && (
         <div className={cx('mt-3 rounded-2xl px-3.5 py-2.5 text-[13px] font-semibold', solved ? 'bg-emerald-50 dark:bg-emerald-500/10' : 'bg-rose-50 dark:bg-rose-500/10')}>
-          <span className="font-black">{solved ? 'To‘g‘ri! ' : `To‘g‘ri javob: ${target.join(' ')}. `}</span>{solved ? 'Inglizchada so‘z tartibi qat’iy — shu tartibda ishlatiladi.' : 'Mashqni qayta bosib, boshqacha tartibni sinab ko‘ring.'}
+          <LingoReaction correct={solved} size={48}>
+            <span className="font-black">{solved ? 'To‘g‘ri! ' : `To‘g‘ri javob: ${target.join(' ')}. `}</span>{solved ? 'Inglizchada so‘z tartibi qat’iy — shu tartibda ishlatiladi.' : 'Mashqni qayta bosib, boshqacha tartibni sinab ko‘ring.'}
+          </LingoReaction>
         </div>
       )}
       <Button className="mt-3" size="lg" full icon="right" disabled={!tried} onClick={() => onSolved(solved)}>Davom etish</Button>
@@ -890,6 +896,13 @@ function MistakesChallenge({ stage, onDone, count }: { stage: JourneyStage; onDo
             >{o}</button>
           ))}
         </div>
+        {revealed && (
+          <div className="mt-3 rounded-2xl bg-surface2 px-3.5 py-2.5 text-[13px] font-bold" aria-live="polite">
+            <LingoReaction correct={picked === it.correctAnswer} size={48}>
+              <p className="pt-3">{picked === it.correctAnswer ? 'Xato tuzatildi — zo‘r!' : 'Hali emas — keyingi safar albatta chiqadi.'}</p>
+            </LingoReaction>
+          </div>
+        )}
         {revealed && <Button className="mt-3" size="lg" full icon="right" onClick={next}>{idx + 1 >= items.length ? 'Yakunlash' : 'Keyingi'}</Button>}
       </Card>
     </StageShell>

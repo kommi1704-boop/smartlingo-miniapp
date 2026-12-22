@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { LingoIcon } from '../components/Mascot';
 import type { Mistake } from '../types';
 import { useApp } from '../store/store';
 import { toggleMistake } from '../store/actions';
@@ -169,7 +170,7 @@ function MistakeCard({ m, level }: { m: Mistake; level: string }) {
 
       {exp && (
         <div className="slide-up mt-3 rounded-2xl bg-sky-50/70 p-3.5 dark:bg-sky-500/10">
-          <p className="text-sm font-bold">🤖 Nega xato?</p>
+          <p className="flex items-center gap-1.5 text-sm font-bold"><LingoIcon size={24} /> Nega xato?</p>
           <p className="mt-1 text-sm leading-snug">{exp.why_uz}</p>
           {exp.tip_uz && <p className="mt-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300">💡 Yodda tutash: {exp.tip_uz}</p>}
           <p className="mt-3 text-xs font-bold uppercase tracking-wide text-muted">Mashqlar ({exp.practice.length}) — ikkalasi ham to‘g‘ri bo‘lsa, xato yopiladi</p>
@@ -229,7 +230,7 @@ function MistakeCard({ m, level }: { m: Mistake; level: string }) {
           onClick={askWhy}
           title={exp ? undefined : `Kuniga 10 marta · bugun ${expLeft} ta qoldi`}
         >
-          {expBusy ? 'AI tushuntiryapti…' : 'Nega xato? 🤖'}
+          {expBusy ? 'AI tushuntiryapti…' : <>Nega xato? <LingoIcon size={20} /></>}
         </Button>
         <Button size="sm" variant={m.corrected ? 'ghost' : 'success'} icon={m.corrected ? 'refresh' : 'check'} onClick={() => toggleMistake(m.id)}>
           {m.corrected ? 'Qayta ochish' : 'To‘g‘rilandi deb belgilash'}
@@ -334,7 +335,7 @@ export function Progress() {
             const got = !!s.badges[b.id];
             return (
               <div key={b.id} className={cx('rounded-2xl border p-3 text-center', got ? 'border-amber-300/70 bg-amber-50 dark:border-amber-400/30 dark:bg-amber-500/10' : 'border-line bg-surface opacity-60')}>
-                <div className={cx('text-3xl', !got && 'grayscale')}>{b.emoji}</div>
+                <div className={cx('text-3xl', !got && 'grayscale')}>{b.id === 'chat' ? <LingoIcon size={36} /> : b.emoji}</div>
                 <p className="mt-1 text-sm font-bold leading-tight">{b.title}</p>
                 <p className="mt-0.5 text-[11px] text-muted">{b.desc}</p>
               </div>
