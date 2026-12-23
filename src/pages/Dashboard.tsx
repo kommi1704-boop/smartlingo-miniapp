@@ -2,7 +2,7 @@
 // Hierarchy: greeting → Bugungi reja (Daily Learning Journey, one CTA) → weekly streak →
 // weekly championship → Learning Universe teaser → daily challenge → quick access →
 // stats → recent activity. Every number is derived from real state / real catalogs.
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { A, navigate } from '../lib/router';
 import { useApp } from '../store/store';
 import { buildPlan, planSummary } from '../lib/plan';
@@ -65,6 +65,12 @@ export function Dashboard() {
   const hour = new Date().getHours();
   const everActive = Object.keys(s.activity).length > 0;
   const lingoMood: Mood = sum.allDone ? 'celebrate' : hour >= 22 || hour < 5 ? 'sleep' : everActive && streak === 0 ? 'sad' : !everActive ? 'wow' : streak >= 7 ? 'love' : day ? 'excited' : 'happy';
+  // his excitement (a new learner, or progress today) is a moment: then he settles into his open-eyed happy face
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setSettled(true), 7000);
+    return () => window.clearTimeout(t);
+  }, []);
   // a small set of natural greetings per time of day — the day of the year picks one,
   // so it feels less scripted but stays stable within a day
   const greetSets = [
@@ -136,7 +142,7 @@ export function Dashboard() {
         </div>
 
         <div className="relative z-[1] mt-3 flex items-end gap-2">
-          <Mascot mood={lingoMood} size={124} className="sm:!h-40 sm:!w-40" title="Lingo — bosing, javob beradi" />
+          <Mascot mood={settled && (lingoMood === 'excited' || lingoMood === 'wow') ? 'happy' : lingoMood} greet size={124} className="sm:!h-40 sm:!w-40" title="Lingo — bosing, javob beradi" />
           <div className="min-w-0 flex-1 pb-3">
             <LingoBubble text={lingoLine} />
           </div>

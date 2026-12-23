@@ -171,7 +171,7 @@ export function Landing() {
             <Safe fallback={<CssPlanet />}>
               <Suspense fallback={<CssPlanet />}><HeroPlanet /></Suspense>
             </Safe>
-            <Mascot mood="happy" size={132} className="!absolute bottom-0 left-0 z-10 sm:!h-48 sm:!w-48" title="Lingo — SmartLingo maskoti" />
+            <Mascot mood="happy" action="wave" size={132} className="!absolute bottom-0 left-0 z-10 sm:!h-48 sm:!w-48" title="Lingo — SmartLingo maskoti" />
           </div>
         </div>
         <div className="mx-auto grid max-w-3xl grid-cols-3 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-center">

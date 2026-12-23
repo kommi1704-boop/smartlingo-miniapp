@@ -51,7 +51,7 @@ export function GameEnd({ info, result, outcome, daily, onAgain, onExit }: { inf
     <div className="relative">
       {result.stars >= 2 && <Confetti />}
       <div className="reward-card">
-        <div className="relative flex justify-center"><Mascot mood={mood} size={128} /></div>
+        <div className="relative flex justify-center"><Mascot mood={mood} action={mood === 'happy' ? 'jump' : undefined} size={128} /></div>
         <h2 className="relative mt-1 flex items-center justify-center gap-2 text-xl font-extrabold"><Emo n={info.emo} size={22} /> {info.title}</h2>
         <div className="relative mt-2"><Stars n={result.stars} animate /></div>
         <p className="relative mt-1 text-sm text-slate-300">{STAR_MSG[result.stars]}</p>

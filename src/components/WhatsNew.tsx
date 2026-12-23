@@ -13,8 +13,6 @@ import { Button } from './ui';
 export function WhatsNew() {
   const s = useApp();
   const [step, setStep] = useState(0);
-  const [video, setVideo] = useState(true);
-  const [muted, setMuted] = useState(true);
   if (s.settings.seenVersion === APP_VERSION) return null;
 
   const item = WHATS_NEW[Math.min(step, WHATS_NEW.length - 1)];
@@ -29,19 +27,6 @@ export function WhatsNew() {
     if (last) close();
     else setStep(step + 1);
   };
-
-  // intro video first (autoplay needs muted); skipped, finished or broken -> the cards
-  if (video) {
-    return (
-      <div className="fixed inset-0 z-[80] bg-[#0e143c]" role="dialog" aria-modal="true" aria-label="Lingo videosi">
-        <video src="/lingo-intro.mp4" className="h-full w-full object-contain" autoPlay muted={muted} playsInline onEnded={() => setVideo(false)} onError={() => setVideo(false)} />
-        <div className="absolute inset-x-4 bottom-6 flex gap-2">
-          <Button variant="ghost" className="flex-1 bg-surface" onClick={() => setMuted(!muted)}>{muted ? '🔇 Ovozni yoqish' : '🔊 Ovoz yoqilgan'}</Button>
-          <Button className="flex-1" onClick={() => setVideo(false)}>O‘tkazib yuborish</Button>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/55 p-5" role="dialog" aria-modal="true" aria-label="Yangiliklar">

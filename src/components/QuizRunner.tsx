@@ -69,7 +69,7 @@ export function QuizRunner({ title, questions, kind, lessonKey, onAnswer, onExit
     return (
       <div className="reward-card pop-in">
         {ratio >= 0.8 && <Confetti count={30} />}
-        <div className="flex justify-center"><Mascot mood={mood} size={128} /></div>
+        <div className="flex justify-center"><Mascot mood={mood} action={mood === 'happy' ? 'jump' : undefined} size={128} /></div>
         <div className="mt-2 flex justify-center gap-1.5" aria-label={`${stars} / 3 yulduz`}>
           {[0, 1, 2].map((n) => <span key={n} className={cx('reward-star', n >= stars && 'off')} style={{ animationDelay: `${n * 0.18}s` }}>★</span>)}
         </div>

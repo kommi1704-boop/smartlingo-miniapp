@@ -809,36 +809,91 @@ html.dark[data-bg='custom'] body {
    v3 — "Alive" layer: Lingo reactions, aurora hero, glossy bars,
    streak badges, dot-matrix chart, floating nav.
    ============================================================ */
-/* ---------- Lingo, the robot mascot (transform/opacity only) ---------- */
-.lingo { isolation: isolate; -webkit-tap-highlight-color: transparent; }
+/* ---------- Lingo, the robot mascot (transform/opacity only) ----------
+   Separate elements carry separate movements so they can overlap:
+   float → one-off action → head turn → expression layers → eyes. */
+.lingo { isolation: isolate; -webkit-tap-highlight-color: transparent; --gx: 0; --gy: 0; }
 .lingo img { -webkit-user-drag: none; }
+.lingo-face, .lingo-out { position: absolute; inset: 0; }
+.lingo-layer { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .lingo-ring { position: absolute; left: 22%; right: 22%; bottom: -4%; height: 11%; border-radius: 50%; border: 2px solid rgba(80, 190, 255, 0.85); background: radial-gradient(closest-side, rgba(70, 170, 255, 0.45), rgba(70, 170, 255, 0)); box-shadow: 0 0 10px rgba(60, 160, 255, 0.65); z-index: -1; }
-.lingo-ring-on { animation: lingo-ring 3.2s ease-in-out infinite; }
-@keyframes lingo-ring { 0%, 100% { transform: scale(1); opacity: 0.95; } 50% { transform: scale(0.8); opacity: 0.55; } }
-.lingo-hover { animation: lingo-hover 3.2s ease-in-out infinite; }
-@keyframes lingo-hover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6%); } }
-.lingo-hop { animation: lingo-hop 1.5s ease-in-out infinite; }
-@keyframes lingo-hop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-9%) rotate(-4deg); } 60% { transform: translateY(-2%) rotate(3deg); } }
-.lingo-breathe { animation: lingo-breathe 4s ease-in-out infinite; transform-origin: 50% 100%; }
+
+/* idle */
+.lingo-ring-on { animation: lingo-ring 4.2s ease-in-out var(--lingo-phase, 0s) infinite; }
+@keyframes lingo-ring { 0%, 100% { transform: scale(1); opacity: 0.95; } 48% { transform: scale(0.8); opacity: 0.55; } }
+.lingo-hover { animation: lingo-hover 4.2s ease-in-out var(--lingo-phase, 0s) infinite; }
+@keyframes lingo-hover { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-3.5%) rotate(-0.8deg); } 48% { transform: translateY(-6%) rotate(0); } 74% { transform: translateY(-2.5%) rotate(0.8deg); } }
+.lingo-ponder { animation: lingo-ponder 3.6s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes lingo-ponder { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-3%) rotate(3deg); } }
+.lingo-breathe { animation: lingo-breathe 4.5s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes lingo-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035, 0.965); } }
-.lingo-tilt { transition: transform 0.18s ease-out; }
-.lingo-swap { animation: lingo-swap 0.35s cubic-bezier(0.34, 1.4, 0.5, 1) both; }
-@keyframes lingo-swap { from { transform: scale(0.88); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
-.lingo-squish { transform-origin: 50% 90%; animation: lingo-squish 0.6s cubic-bezier(0.34, 1.4, 0.5, 1) both; }
-@keyframes lingo-squish { 0% { transform: scale(1); } 25% { transform: scale(1.12, 0.86); } 55% { transform: scale(0.94, 1.08); } 100% { transform: scale(1); } }
+
+/* looking around and blinking */
+.lingo-tilt { transform: translate(calc(var(--gx) * 1.6%), calc(var(--gy) * 1%)) rotate(calc(var(--gx) * 3.5deg)); transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+.lingo-gaze { position: absolute; inset: 0; transform: translate(calc(var(--gx) * 2.4%), calc(var(--gy) * 1.6%)); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s; }
+.lingo-eye { transition: transform 0.08s ease-in; }
+.lingo-blink .lingo-eye { transform: scaleY(0.1); }
+.lingo-squint { transition: opacity 0.15s; }
+
+/* changing expression */
+.lingo-in { animation: lingo-in 0.32s cubic-bezier(0.34, 1.35, 0.5, 1) both; }
+@keyframes lingo-in { from { transform: scale(0.92); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.lingo-out { animation: lingo-out 0.26s ease-in both; }
+@keyframes lingo-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.04); } }
+
+/* happy jump: crouch, leap, soft landing */
+.lingo-act-jump { animation: lingo-jump 0.95s both; transform-origin: 50% 92%; }
+@keyframes lingo-jump {
+  0% { transform: none; animation-timing-function: ease-out; }
+  16% { transform: scale(1.09, 0.9); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  46% { transform: translateY(-19%) scale(0.95, 1.06); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  70% { transform: translateY(0) scale(1.07, 0.93); animation-timing-function: ease-out; }
+  84% { transform: translateY(-3%) scale(0.99, 1.01); }
+  100% { transform: none; }
+}
+.lingo-is-jump .lingo-ring { animation: lingo-ring-jump 0.95s ease-in-out both; }
+@keyframes lingo-ring-jump { 0%, 100% { transform: scale(1); opacity: 0.95; } 16% { transform: scale(1.1); } 46% { transform: scale(0.6); opacity: 0.4; } 72% { transform: scale(1.18); opacity: 1; } }
+
+/* achievement dance: sway side to side with little hops, then settle */
+.lingo-act-dance { animation: lingo-dance 2.5s ease-in-out both; transform-origin: 50% 85%; }
+@keyframes lingo-dance {
+  0% { transform: none; }
+  12% { transform: translate(-6%, -6%) rotate(-10deg); }
+  24% { transform: translate(-3%, 0) rotate(-4deg) scale(1.04, 0.96); }
+  37% { transform: translate(6%, -8%) rotate(10deg); }
+  49% { transform: translate(3%, 0) rotate(4deg) scale(1.04, 0.96); }
+  62% { transform: translate(-5%, -6%) rotate(-8deg); }
+  74% { transform: translate(0, 0) scale(1.07, 0.93); }
+  86% { transform: translateY(-12%) scale(0.96, 1.05); }
+  100% { transform: none; }
+}
+
+/* welcome wave: the raised arm swings from the shoulder while the body leans in */
+.lingo-arm { transform-origin: 72.5% 68.75%; }
+.lingo-is-wave .lingo-arm, .lingo-is-dance .lingo-arm { animation: lingo-wave 2.4s ease-in-out both; }
+@keyframes lingo-wave { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-16deg); } 29% { transform: rotate(9deg); } 43% { transform: rotate(-14deg); } 57% { transform: rotate(8deg); } 71% { transform: rotate(-10deg); } 85% { transform: rotate(3deg); } }
+.lingo-act-wave { animation: lingo-greet 2.6s ease-in-out both; transform-origin: 50% 85%; }
+@keyframes lingo-greet { 0%, 100% { transform: none; } 14% { transform: translateY(-5%) rotate(5deg) scale(1.03); } 50% { transform: translateY(-3%) rotate(2deg) scale(1.03); } 82% { transform: translateY(-4%) rotate(4deg) scale(1.02); } }
+
+/* puzzled head tilt */
+.lingo-act-puzzle { animation: lingo-puzzle 1.4s ease-in-out both; transform-origin: 50% 70%; }
+@keyframes lingo-puzzle { 0%, 100% { transform: none; } 30%, 68% { transform: translateX(-2%) rotate(-9deg); } }
+
+/* little extras */
 .lingo-fx { position: absolute; inset: 0; pointer-events: none; line-height: 1; }
 .lingo-fx b, .lingo-fx i { position: absolute; font-style: normal; font-weight: 900; }
 .lingo-z { color: #7aa8ff; }
 .lingo-z-on { animation: lingo-z 2.4s ease-in-out infinite; }
 @keyframes lingo-z { 0% { transform: translateY(5px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-8px); opacity: 0; } }
 .lingo-q { right: 2%; top: 2%; color: #38bdf8; text-shadow: 0 0 8px rgba(56, 189, 248, 0.7); }
-.lingo-q-on { animation: lingo-q 2s ease-in-out infinite; }
+.lingo-q-on { animation: lingo-q 1.6s ease-in-out 2; }
 @keyframes lingo-q { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(10deg) translateY(-4px); } }
 .lingo-dot { border-radius: 50%; background: #6fc8ff; box-shadow: 0 0 6px rgba(80, 190, 255, 0.8); animation: lingo-dot 1.2s ease-in-out infinite; }
 @keyframes lingo-dot { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
-.lingo-star { color: #ffcc3d; text-shadow: 0 0 8px rgba(255, 200, 60, 0.8); animation: lingo-star 1.4s ease-in-out infinite; }
-@keyframes lingo-star { 0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
-@media (prefers-reduced-motion: reduce) { .lingo *, .mascot-burst { animation: none !important; transition: none !important; } .mascot-burst { display: none; } }
+.lingo-star { color: #ffcc3d; text-shadow: 0 0 8px rgba(255, 200, 60, 0.8); opacity: 0; animation: lingo-star 0.9s ease-in-out 2; }
+@keyframes lingo-star { 0%, 100% { opacity: 0; transform: scale(0.6) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+.lingo-paused, .lingo-paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .lingo, .lingo *, .mascot-burst { animation: none !important; transition: none !important; } .lingo-tilt { transform: none; } .mascot-burst { display: none; } }
 @keyframes mascot-burst {
   0% { transform: translate(-50%, 0) scale(0.4); opacity: 0; }
   25% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
