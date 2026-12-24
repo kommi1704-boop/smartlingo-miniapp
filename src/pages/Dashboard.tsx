@@ -19,6 +19,8 @@ import { ChampionshipCard } from '../components/DailyExtras';
 import { JourneyCard } from '../components/journey/JourneyCard';
 import { Emo, Glyph } from '../components/Emo';
 import { WhatsNew } from '../components/WhatsNew';
+import { WinterTree } from '../components/winter/WinterTree';
+import { useWinter } from '../lib/season';
 import { APP_VERSION } from '../lib/version';
 import { cx, fmt } from '../lib/utils';
 import { LEVEL_DESC } from '../data/options';
@@ -46,6 +48,7 @@ const KIND_META: Record<string, { label: string; route: string; emoji: string }>
 export function Dashboard() {
   const s = useApp();
   const p = s.profile!;
+  const winter = useWinter();
   const plan = useMemo(() => buildPlan(s), [s]);
   const sum = planSummary(plan);
   const streak = streakOf(s.activity);
@@ -133,6 +136,8 @@ export function Dashboard() {
       <section className="sky-hero rise-in p-4 pb-7 sm:p-5 sm:pb-8">
         <span className="pg-drift pointer-events-none absolute right-5 top-14 opacity-80" aria-hidden><Emo n="star" size={22} /></span>
         <span className="pg-drift pointer-events-none absolute left-[46%] top-3 opacity-70" style={{ animationDelay: '1.2s' }} aria-hidden><Emo n="sparkle" size={17} /></span>
+        {winter && <div className="snow-ledge" aria-hidden />}
+        {winter && <div className="snow-hills" aria-hidden />}
         <div className="relative z-[1] flex items-center justify-between gap-2">
           <A to="/profile" className="flex min-w-0 items-center gap-2" aria-label="Profil">
             {s.shop.equipped.avatar && <Avatar emoji={s.shop.equipped.avatar} size={34} />}
@@ -181,6 +186,8 @@ export function Dashboard() {
           stay available in the Learn hub), and the Daily Discovery now lives INSIDE
           the journey's first stage — so nothing on the home screen awards XP for free. */}
       <JourneyCard />
+
+      {winter && <WinterTree />}
 
       {/* ---------- Weekly streak (hex badges) ---------- */}
       <div className="play-card rise-in mt-4 p-4">

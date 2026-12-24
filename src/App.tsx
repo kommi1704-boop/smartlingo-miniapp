@@ -13,6 +13,8 @@ import { IntroTour } from './components/IntroTour';
 import { ChampCelebration } from './components/ChampCelebration';
 import { MusicController } from './components/MusicController';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Snowfall } from './components/winter/Snowfall';
+import { useWinter } from './lib/season';
 import { Button, Empty } from './components/ui';
 import { Landing } from './pages/Landing';
 import { Onboarding, Assessment, SkillProbes, Result } from './pages/Start';
@@ -49,20 +51,24 @@ const Universe = lazy(() => import('./pages/Universe'));
 
 const PUBLIC = ['welcome', 'onboarding', 'assessment', 'assessment-extra', 'result'];
 
+/** Screens where the learner reads, types, listens or plays: no snow over the task. */
+const FOCUS = ['assessment', 'assessment-extra', 'tutor', 'vocab', 'grammar', 'reading', 'listening', 'speaking', 'writing', 'journey', 'games', 'battle', 'universe'];
+
 export function App() {
   const path = usePath();
   const s = useApp();
   const seg = segments(path);
   const first = seg[0];
   const hasProfile = !!s.profile;
+  const winter = useWinter();
 
   // theme (re-apply when the setting changes; follow Telegram/OS in "auto")
   // customBg is passed explicitly: without it the --bg-custom variable is never set
   // and the purchased "Shaxsiy fon" photo silently never becomes the backdrop.
   useEffect(() => {
-    applyTheme(s.settings.theme, s.settings.bg, s.settings.accent, s.settings.customBg);
+    applyTheme(s.settings.theme, s.settings.bg, s.settings.accent, s.settings.customBg, s.settings.winter);
     return watchTheme(() => getState().settings);
-  }, [s.settings.theme, s.settings.bg, s.settings.accent, s.settings.customBg]);
+  }, [s.settings.theme, s.settings.bg, s.settings.accent, s.settings.customBg, s.settings.winter]);
 
   // daily upkeep: streak freeze auto-use, weekly streak bonus (safe to call any number of times)
   useEffect(() => {
@@ -92,6 +98,8 @@ export function App() {
 
   if (!hasProfile && !PUBLIC.includes(first ?? '')) return null;
 
+  const snow = winter && !FOCUS.includes(first ?? '') ? <Snowfall /> : null;
+
   let page;
   if (first === 'welcome') page = <Landing />;
   else if (first === 'onboarding') page = <Onboarding defaultName={tgUser()?.first_name ?? ''} />;
@@ -103,6 +111,7 @@ export function App() {
     return (
       <>
         <ErrorBoundary key={path}>{page}</ErrorBoundary>
+        {snow}
         <Overlays />
       </>
     );
@@ -162,6 +171,7 @@ export function App() {
       <Shell>
         <ErrorBoundary key={path}>{body}</ErrorBoundary>
       </Shell>
+      {snow}
       <Overlays />
       <IntroTour />
       <ChampCelebration />

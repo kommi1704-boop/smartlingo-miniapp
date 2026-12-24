@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../lib/utils';
+import { useWinter } from '../lib/season';
 
 /** The six core expressions, plus two bonus poses (love, proud) and the older names the app already uses. */
 export type Mood =
@@ -127,15 +128,24 @@ export function LingoIcon({ size = 20, className }: { size?: number; className?:
 
 /** The picture for one expression: a single sprite, or its layers when parts of it can move. */
 function Face({ pose, layered, squint }: { pose: Pose; layered: boolean; squint: boolean }) {
+  const winter = useWinter();
   const img = (name: string, className?: string, style?: CSSProperties) => (
     <img src={file(name)} alt="" draggable={false} decoding="async" className={cx('lingo-layer', className)} style={style} />
   );
-  if (!layered) return img(pose);
+  // winter: a layer of snow on the graduation cap, cut to each pose's outline
+  const snow = winter && img(`snow-${pose}`);
+  if (!layered) return (
+    <>
+      {img(pose)}
+      {snow}
+    </>
+  );
   if (pose === 'celebrating') {
     return (
       <>
         {img('celebrating-arm', 'lingo-arm')}
         {img('celebrating-base')}
+        {snow}
       </>
     );
   }
@@ -149,6 +159,7 @@ function Face({ pose, layered, squint }: { pose: Pose; layered: boolean; squint:
         </span>
       ))}
       {pose === 'happy' && img('happy-eyes-closed', cx('lingo-squint', !squint && 'opacity-0'))}
+      {snow}
     </>
   );
 }

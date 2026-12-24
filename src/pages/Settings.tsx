@@ -12,6 +12,7 @@ import { Button, Card, Chip, Modal, Notice, PageHeader, Pill, Section } from '..
 import { Icon } from '../components/Icon';
 import { ACCENTS, BACKGROUNDS } from '../lib/theme';
 import { VoicePicker } from '../components/VoicePicker';
+import { isWinterSeason } from '../lib/season';
 import { MINUTES } from '../data/options';
 import { toast } from '../store/ui';
 import { cx, fileToBgDataUrl } from '../lib/utils';
@@ -253,6 +254,11 @@ export function Settings() {
             )}
             <input ref={bgFileRef} type="file" accept="image/*" className="hidden" onChange={(e) => void onBgPicked(e)} />
           </div>
+          {isWinterSeason() && (
+            <Row title="Qish rejimi ❄️" hint="Qor, qishki fon, Lingo qalpog‘idagi qor va Yangi yil archasi (dekabr–fevral)">
+              <Switch checked={s.settings.winter !== false} onChange={(v) => updateSettings({ winter: v })} label="Qish rejimi" />
+            </Row>
+          )}
           <Row title="Tarjima doim ko‘rinsin" hint="Kartochkalarda o‘zbekcha ma’no darhol ochiladi">
             <Switch checked={s.settings.showTranslation} onChange={(v) => updateSettings({ showTranslation: v })} label="Tarjima doim ko‘rinsin" />
           </Row>

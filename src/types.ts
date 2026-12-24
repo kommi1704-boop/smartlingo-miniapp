@@ -424,6 +424,8 @@ export interface Settings {
   /** English read-aloud voice (text-to-speech). Undefined = on. */
   voice?: boolean;
   showTranslation: boolean; // flashcards: show Uzbek by default
+  /** Winter edition (snow + scenery) from December to February. Undefined = on. */
+  winter?: boolean;
   /** Last app version whose "what's new" card was seen (lib/version.ts APP_VERSION). */
   seenVersion?: string;
   /** True once the first-run Lingo intro tour (components/IntroTour.tsx) finished. */

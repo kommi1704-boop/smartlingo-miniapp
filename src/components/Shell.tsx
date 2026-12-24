@@ -154,6 +154,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </StatPill>
             </div>
           </div>
+          <div className="garland" aria-hidden="true" />
         </div>
 
         <main ref={scroller} className="min-h-0 flex-1 overflow-y-auto" id="main">
