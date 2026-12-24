@@ -1,4 +1,5 @@
 import { onTgEvent, setTgColors, tgColorScheme } from './telegram';
+import { winterOn } from './season';
 import type { AccentStyle, BgStyle, Settings } from '../types';
 
 export function isDark(theme: Settings['theme']): boolean {
@@ -45,7 +46,7 @@ export function applyAccent(accent?: string): void {
   else delete html.dataset.accent;
 }
 
-export function applyTheme(theme: Settings['theme'], bg: string = 'doodle', accent?: string, customBg?: string | null): void {
+export function applyTheme(theme: Settings['theme'], bg: string = 'doodle', accent?: string, customBg?: string | null, winter?: boolean): void {
   const html = document.documentElement;
   const dark = isDark(theme);
   html.classList.toggle('dark', dark);
@@ -55,8 +56,12 @@ export function applyTheme(theme: Settings['theme'], bg: string = 'doodle', acce
   if (style === 'custom' && customBg) html.style.setProperty('--bg-custom', `url("${customBg}")`);
   else html.style.removeProperty('--bg-custom');
   applyAccent(accent);
+  const snowy = winterOn(winter);
+  if (snowy) html.dataset.season = 'winter';
+  else delete html.dataset.season;
   // match the page background (body in index.css) so Telegram's header / the browser bar blend in
-  const color = dark ? '#0e1621' : '#f5faf7';
+  // the winter sky only replaces the default backdrop, so bought backgrounds keep their own colour
+  const color = snowy && style === 'doodle' ? (dark ? '#0b1430' : '#e6f2ff') : dark ? '#0e1621' : '#f5faf7';
   setTgColors(color);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', color);
@@ -66,7 +71,7 @@ export function applyTheme(theme: Settings['theme'], bg: string = 'doodle', acce
 export function watchTheme(getSettings: () => Settings): () => void {
   const handler = () => {
     const s = getSettings();
-    applyTheme(s.theme, s.bg, s.accent, s.customBg);
+    applyTheme(s.theme, s.bg, s.accent, s.customBg, s.winter);
   };
   const off = onTgEvent('themeChanged', handler);
   const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
